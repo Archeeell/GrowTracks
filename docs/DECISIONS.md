@@ -1,0 +1,43 @@
+# Decisions
+
+Settled decisions (Dec 2026 planning interview) are not re-debated. To change one, propose it in `HANDOFF.md`.
+
+## Settled
+
+| ID | Decision |
+|---|---|
+| D-001 | Product is a mobile-first PWA from one codebase. Native apps wait until the MVP proves useful. The "mobile" agent is the **Frontend** agent. |
+| D-002 | Model: World (unique per user) → many Trackers. Tracker kinds: `farm` (ends at harvest, can replant) and `provider` (next cycle starts at harvest). Default start is "now"; backdating allowed. |
+| D-003 | Notifications in MVP: web push plus in-app badge and READY status. Discord comes in phase 2. One summary push per user per tick. No repeating reminders. Latency target ≤ 2 minutes. |
+| D-004 | Auth: Discord and Google OAuth only (PKCE). No passwords. Same person on two providers = two accounts. |
+| D-005 | Catalog: versioned JSON seed in the repo, extracted by a local one-time script. Providers curated by hand. Admin page corrects durations. No automatic sync. Credits page lists sources. |
+| D-006 | Everything is $0: free tiers only, `*.workers.dev` domain. |
+| D-007 | Stack: TypeScript, React + Vite (PWA), Hono on Cloudflare Workers, D1 + Drizzle, Zod contract, pnpm monorepo. Cron every minute for the notifier. |
+| D-008 | UI: English default plus Indonesian (i18n from day one). Docs and code in English; the person is answered in Indonesian. |
+| D-009 | `AGENTS.md` is the single source of truth. `CLAUDE.md` and `GEMINI.md` are thin pointers. The person alternates Claude Code and opencode, so state lives in repo files, never in chat. |
+| D-010 | Ten roles, one per session: PM, Architect, Designer, Frontend, Backend, Database, QA, Security, DevOps, Tech Lead. |
+| D-011 | Public GitHub repo, MIT license. Tasks are files in `docs/tasks/`. `docs/HANDOFF.md` carries state between sessions. Short branches, Conventional Commits, Tech Lead PASS before merge. |
+| D-012 | Design: Figma (via MCP) owns visuals; `DESIGN.md` owns behavior, states, flows, and node links. Frontend starts a screen only when its node is linked ("design-ready"). Tokens are extracted once to a tokens file. |
+| D-013 | API: REST `/api/v1`; Zod in `packages/contract` is the only definition; OpenAPI generated; error shape `{ error: { code, message, details } }`; UTC epoch seconds; server computes `ready_at`; contract changes need Tech Lead approval and a CHANGELOG entry; frontend uses mocks generated from the same schemas until the API exists. |
+| D-014 | Database: ULID ids; epoch-second timestamps; `world` unique on `(user_id, normalized name)`; duplicate items in a world allowed; trackers snapshot `duration_seconds` and `ready_at`; catalog items are deactivated, never deleted; user data is hard-deleted; migrations are forward-only and owned by the Database role. |
+| D-015 | Security baseline: sessions in D1; cookie `HttpOnly; Secure; SameSite=Lax`; Origin check on writes; quotas 50 worlds and 300 trackers per user; no KV for sessions or rate limits; review each phase; full audit before release; Critical/High findings block merges. One admin, identified by `ADMIN_OAUTH_IDS`. Account deletion is in the MVP. |
+| D-016 | Quality ("standard"): QA writes acceptance tests from the PRD, separate from implementers; E2E for 5 critical journeys; ≥ 80% coverage on domain/service code; Done = CI green + Tech Lead PASS. |
+| D-017 | Plan: phases 0–7; the person approves only at phase ends; Spike 0 is a hard gate; one task per session. |
+| D-018 | Boundaries: manual input only; fan-made disclaimer; minimal OAuth scopes; no analytics in MVP. |
+| D-019 | Push fallback ladder if Spike 0 fails: (1) queue consumer, (2) staggered cron triggers, (3) the person decides whether to relax $0. |
+| D-020 | Defaults the person did not object to: times stored UTC and shown in local zone; pnpm workspaces; MIT license; quotas 50/300; `GEMINI.md` kept as a pointer. |
+
+## Open
+
+| ID | Question | Owner | Due |
+|---|---|---|---|
+| O-001 | World-name rules (allowed characters, length). Verify from the Growtopia wiki; do not guess. | PM | Phase 0 |
+| O-002 | Duration bounds. Working default: 60 s to 1 year, in `packages/contract/src/limits.ts`. | PM | Phase 0 |
+| O-003 | License and ToS check for each catalog data source before any seed is committed. | PM | Phase 1 |
+| O-004 | Spike 0 verdict: direct push vs queue consumer. | Architect | Phase 0 |
+| O-005 | Is a staging environment possible within free limits? | DevOps | Phase 0 |
+| O-006 | Rate-limit mechanism that works on the free tier without KV. | Architect + Security | Phase 2 |
+| O-007 | Library picks: Web Push on Workers, i18n, OpenAPI generator, PWA plugin. | Architect | Phase 0 |
+| O-008 | Store email? Working default: no. | PM | Phase 0 |
+| O-009 | Session lifetime. Working default: 30 days, refreshed at most once per day. | Security | Phase 2 |
+| O-010 | Dark mode in MVP? Tokens must be themable either way. | Designer | Phase 1 |
