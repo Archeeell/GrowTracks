@@ -6,7 +6,7 @@ The last agent session updates this file before it ends. The next session, in an
 
 - **Phase:** 0 (Foundation and Spike), in progress.
 - **Last role:** Product Manager.
-- **Last session summary:** Resolved O-001, O-002, O-008 and created decisions D-021, D-022, D-023. Drafted DATA-SOURCES.md entries for person verification.
+- **Last session summary:** Resolved O-001, O-002, O-008 and created decisions D-021, D-022, D-023. Drafted DATA-SOURCES.md entries for person verification. Revised D-021 (world names 1–24 chars) and D-022 (duration 31s–30d based on official game data).
 
 ## Next task
 
@@ -16,8 +16,8 @@ The last agent session updates this file before it ends. The next session, in an
 
 - Planning documents created (PRD, architecture, design, database, API, security, testing, DevOps, roadmap, roles, phase tasks).
 - **T0.1 complete:** Three Phase 0 open items resolved:
-  - D-021: World names are 2–24 chars, A-Z and 0-9 only (conservative rule, to verify during development)
-  - D-022: Duration bounds 60s to 1 year (31,536,000s)
+  - D-021: World names are 1–24 chars, A-Z and 0-9 only (revised from 2–24)
+  - D-022: Duration bounds 31s (Rarity 1 farmables) to 30 days, based on official Growtopia grow formula r³+30r and provider cooldown data
   - D-023: No email storage (OAuth display name and avatar only)
 - DATA-SOURCES.md drafted with three sources requiring person verification before O-003 clearance in Phase 1.
 
@@ -31,7 +31,7 @@ None.
 
 ## Notes for the next session
 
-- **Architect (T0.2):** World name validation rules are in D-021; duration limits in D-022. Use these for contract schema design in `packages/contract/src/limits.ts`.
+- **Architect (T0.2):** World name validation rules are in D-021 (1–24 chars); duration limits in D-022 (31–2,592,000 seconds). Use these for contract schema design in `packages/contract/src/limits.ts`.
 - **Person action (before Phase 1):** Verify data sources in DATA-SOURCES.md:
   1. Confirm items.dat extraction method
   2. Provide community database URL if available

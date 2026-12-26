@@ -26,8 +26,8 @@ Settled decisions (Dec 2026 planning interview) are not re-debated. To change on
 | D-018 | Boundaries: manual input only; fan-made disclaimer; minimal OAuth scopes; no analytics in MVP. |
 | D-019 | Push fallback ladder if Spike 0 fails: (1) queue consumer, (2) staggered cron triggers, (3) the person decides whether to relax $0. |
 | D-020 | Defaults the person did not object to: times stored UTC and shown in local zone; pnpm workspaces; MIT license; quotas 50/300; `GEMINI.md` kept as a pointer. |
-| D-021 | World names: 2–24 characters, A-Z and 0-9 only (normalized to uppercase, trimmed). Conservative rule pending gameplay verification. Source: PM decision 2026-12-21, to be verified from actual world creation during development. |
-| D-022 | Duration bounds: minimum 60 seconds, maximum 31,536,000 seconds (1 year). Covers ultra-fast seeds to extremely rare providers. Defined in `packages/contract/src/limits.ts`. Source: PM decision 2026-12-21 based on working default and game mechanics expectations. |
+| D-021 | World names: 1–24 characters, A-Z and 0-9 only (normalized to uppercase, trimmed). Conservative rule pending gameplay verification. Source: PM decision 2026-12-25, to be verified from actual world creation during development. |
+| D-022 | Duration bounds: minimum 31 seconds (Rarity 1 farmables), maximum 2,592,000 seconds (30 days). Covers all Growtopia items: fastest farmables (31s via formula r³+30r), common providers (55min–24h), to rarest farmables (~19d13h at Rarity 119). 30-day cap provides buffer above known maximums. Defined in `packages/contract/src/limits.ts`. Source: PM decision 2026-12-25 based on official Growtopia grow time formula and provider cooldown data from Growtopia Wiki. |
 | D-023 | Email storage: No. OAuth provides display name and avatar; no feature requires email. Privacy-first. Source: PM decision 2026-12-21, working default confirmed. |
 
 ## Open
