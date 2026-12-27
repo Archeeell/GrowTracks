@@ -5,12 +5,12 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Architect.
-- **Last session summary:** Completed T0.2 on branch `feat/t0.2-monorepo-scaffold`. Scaffolded the pnpm workspace monorepo (`apps/web`, `apps/api`, `packages/contract`, `packages/db`, `tools/catalog-import`, `tests/acceptance`, `tests/e2e`, `spikes`), shared strict TypeScript config, ESLint (with workspace boundary rules), Prettier, Vitest, and root `check` script. Added `packages/contract/src/limits.ts` with D-015/D-021/D-022 constants and unit tests. Verified `pnpm install --frozen-lockfile` and `pnpm run check` pass.
+- **Last role:** Tech Lead.
+- **Last session summary:** Reviewed T0.2 on branch `feat/t0.2-monorepo-scaffold` (`fe65835`) — **round 1 verdict: REWORK** (`docs/reviews/T0.2-r1.md`). Verified `pnpm install --frozen-lockfile`, `pnpm run check`, and `pnpm audit` all pass, and tested ESLint boundary rules. Found 2 Major issues (non-exact caret dependency ranges violating S-12; missing `### Contract` entry in `CHANGELOG.md` violating D-013 / `API-CONTRACT.md`) and 6 Minor notes.
 
 ## Next task
 
-`T0.3` (DevOps): CI workflow, Wrangler stubs, `.dev.vars` handling, secret scan; investigate staging (O-005). Note: `feat/t0.2-monorepo-scaffold` awaits Tech Lead PASS before merge.
+Fix **T0.2 REWORK** findings on branch `feat/t0.2-monorepo-scaffold` (Architect), then request Tech Lead round 2 review. Do not merge `feat/t0.2-monorepo-scaffold` until Tech Lead returns **PASS**. After T0.2 merges, proceed to `T0.3` (DevOps): CI workflow, Wrangler stubs, `.dev.vars` handling, secret scan; investigate staging (O-005).
 
 ## Done since the last gate
 
@@ -20,13 +20,14 @@ The last agent session updates this file before it ends. The next session, in an
   - D-022: Duration bounds 31s to 365 days, based on official Growtopia grow formula r³+30r and longest known item (Legendary Wizard: ~92 days). Corrected from initial 30-day cap which was too low.
   - D-023: No email storage (OAuth display name and avatar only)
 - DATA-SOURCES.md drafted with three sources requiring person verification before O-003 clearance in Phase 1.
-- **T0.2 complete (branch `feat/t0.2-monorepo-scaffold`, pending Tech Lead review):**
+- **T0.2 round 1 review complete (branch `feat/t0.2-monorepo-scaffold`, verdict: REWORK — `docs/reviews/T0.2-r1.md`):**
   - Monorepo scaffold matching `docs/ARCHITECTURE.md` (`pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`, `tsconfig.base.json`, `tsconfig.json`, `eslint.config.mjs`, `.prettierrc.json`, `.prettierignore`, `vitest.config.ts`).
   - Workspace stubs: `apps/web`, `apps/api`, `packages/contract`, `packages/db`, `tools/catalog-import`, plus placeholders for `tests/acceptance`, `tests/e2e`, `spikes`.
-  - ESLint enforces the dependency rule (`web` cannot import `api`/`db`; `contract` and `db` cannot import other workspace packages).
+  - ESLint enforces core workspace boundaries (`web` cannot import `api`/`db`; `contract` and `db` cannot import other workspace packages); small boundary gaps noted in Finding #3.
   - `packages/contract/src/limits.ts` defines D-015, D-021, D-022, FR-05, and provisional tick constants (`DURATION_MIN_SECONDS = 31`, `DURATION_MAX_SECONDS = 31_536_000`, `WORLD_NAME_MIN_LENGTH = 1`, `WORLD_NAME_MAX_LENGTH = 24`, `WORLD_NAME_PATTERN = /^[A-Z0-9]+$/`, `MAX_WORLDS_PER_USER = 50`, `MAX_TRACKERS_PER_USER = 300`, `LABEL_MAX = 40`, `PLANTED_AT_FUTURE_TOLERANCE_SECONDS = 60`, `TICK_BATCH = 50`, `SEND_BATCH = 25`), covered by `packages/contract/src/limits.test.ts`.
   - Updated stale `DURATION_MIN_SECONDS=60` reference in `docs/ARCHITECTURE.md` section 7 to match D-022 (`31`).
-  - `pnpm install --frozen-lockfile` and `pnpm run check` pass (format:check, lint, typecheck, test, build).
+  - `pnpm install --frozen-lockfile`, `pnpm run check` (format:check, lint, typecheck, test, build), and `pnpm audit` pass.
+  - **Required before round 2 PASS:** pin exact dependency versions per S-12 (Finding #1) and add `### Contract` entry in `CHANGELOG.md` per D-013 / `API-CONTRACT.md` (Finding #2).
 
 ## Blockers
 
@@ -38,8 +39,8 @@ None.
 
 ## Notes for the next session
 
-- **Tech Lead / review:** Review `feat/t0.2-monorepo-scaffold` before merging to `main`.
-- **Tooling versions pinned in scaffold:** `pnpm@10.34.10` (`packageManager`), `typescript@^5.9.3` (kept on 5.x for `typescript-eslint` compatibility, which requires `<6.1.0`), `vitest@^4.1.12` (compatible with `@cloudflare/vitest-pool-workers` `^4.1.0` peer dependency), `eslint@^10.17.0`, `prettier@^3.10.3`, `zod@^4.6.7`.
+- **Architect (T0.2 rework):** See `docs/reviews/T0.2-r1.md`. Must fix Major Findings #1 (remove `^` ranges in `package.json` and `packages/contract/package.json` per S-12; consider `.npmrc` `save-exact=true`) and #2 (add `### Contract` section in `CHANGELOG.md` for `limits.ts` per D-013 / `API-CONTRACT.md`). Optionally also tighten ESLint boundary rules (Finding #3) and replace deprecated `tseslint.config` with `defineConfig` (Finding #5).
+- **Tooling versions in scaffold:** `pnpm@10.34.10` (`packageManager`), `typescript` `5.9.3` (kept on 5.x for `typescript-eslint` compatibility, which requires `<6.1.0`), `vitest` `4.1.12` (compatible with `@cloudflare/vitest-pool-workers` `^4.1.0` peer dependency), `eslint` `10.17.0`, `prettier` `3.10.3`, `zod` `4.6.7`.
 - **DevOps (T0.3):** Root `package.json` exposes `format:check`, `lint`, `typecheck`, `test`, `build`, and `check`. `pnpm@10.34.10` is specified via `packageManager`, so CI should use `pnpm/action-setup` reading that field (and `node >= 22`). `build` runs `pnpm -r --if-present run build` (currently a no-op until apps add builds). `vitest.config.ts` excludes `spikes/**` and `tests/e2e/**`.
 - **Architect (T0.4/T0.5):** `TICK_BATCH` (50) and `SEND_BATCH` (25) in `packages/contract/src/limits.ts` are provisional until Spike 0 measures free-tier CPU/subrequest budgets. Also check whether `docs/ARCHITECTURE.md` section 5 free-tier table needs updates in T0.5.
 - **Person action (before Phase 1):** Verify data sources in DATA-SOURCES.md:
