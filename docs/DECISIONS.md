@@ -26,18 +26,18 @@ Settled decisions (Dec 2026 planning interview) are not re-debated. To change on
 | D-018 | Boundaries: manual input only; fan-made disclaimer; minimal OAuth scopes; no analytics in MVP. |
 | D-019 | Push fallback ladder if Spike 0 fails: (1) queue consumer, (2) staggered cron triggers, (3) the person decides whether to relax $0. |
 | D-020 | Defaults the person did not object to: times stored UTC and shown in local zone; pnpm workspaces; MIT license; quotas 50/300; `GEMINI.md` kept as a pointer. |
+| D-021 | World names: 1–24 characters, A-Z and 0-9 only (normalized to uppercase, trimmed). Conservative rule pending gameplay verification. Source: PM decision 2026-12-25, to be verified from actual world creation during development. |
+| D-022 | Duration bounds: minimum 31 seconds (Rarity 1 farmables), maximum 2,592,000 seconds (30 days). Covers all Growtopia items: fastest farmables (31s via formula r³+30r), common providers (55min–24h), to rarest farmables (~19d13h at Rarity 119). 30-day cap provides buffer above known maximums. Defined in `packages/contract/src/limits.ts`. Source: PM decision 2026-12-25 based on official Growtopia grow time formula and provider cooldown data from Growtopia Wiki. |
+| D-023 | Email storage: No. OAuth provides display name and avatar; no feature requires email. Privacy-first. Source: PM decision 2026-12-21, working default confirmed. |
 
 ## Open
 
 | ID | Question | Owner | Due |
 |---|---|---|---|
-| O-001 | World-name rules (allowed characters, length). Verify from the Growtopia wiki; do not guess. | PM | Phase 0 |
-| O-002 | Duration bounds. Working default: 60 s to 1 year, in `packages/contract/src/limits.ts`. | PM | Phase 0 |
 | O-003 | License and ToS check for each catalog data source before any seed is committed. | PM | Phase 1 |
 | O-004 | Spike 0 verdict: direct push vs queue consumer. | Architect | Phase 0 |
 | O-005 | Is a staging environment possible within free limits? | DevOps | Phase 0 |
 | O-006 | Rate-limit mechanism that works on the free tier without KV. | Architect + Security | Phase 2 |
 | O-007 | Library picks: Web Push on Workers, i18n, OpenAPI generator, PWA plugin. | Architect | Phase 0 |
-| O-008 | Store email? Working default: no. | PM | Phase 0 |
 | O-009 | Session lifetime. Working default: 30 days, refreshed at most once per day. | Security | Phase 2 |
 | O-010 | Dark mode in MVP? Tokens must be themable either way. | Designer | Phase 1 |
