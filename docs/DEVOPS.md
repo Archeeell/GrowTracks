@@ -7,8 +7,25 @@ Owner: DevOps role. Decisions: D-006, D-007, D-011.
 | Env | Where | Notes |
 |---|---|---|
 | Local | `wrangler dev` with local D1 | `.dev.vars` holds secrets |
-| Staging | A second Worker and D1 on `workers.dev`, if free limits allow (O-005) | Used for notification latency tests |
+| Staging | A second Worker and D1 on `workers.dev` (O-005: feasible) | Used for notification latency tests; low traffic only |
 | Production | Cloudflare Workers on `workers.dev` | Deployed from tags |
+
+**O-005 Investigation (2026-12-27):** Staging environment is **feasible** within Cloudflare free tier limits (source: Cloudflare Workers Platform documentation retrieved via Context7).
+
+Free tier allows:
+- 100 Workers per account (need 2: staging + production = 2%)
+- 10 D1 databases per account (need 2: staging + production = 20%)
+- 5 Cron Triggers per account (need 2: staging + production = 40%)
+- 100,000 requests/day (shared across all workers)
+- 5M D1 rows read/day (shared)
+- 100k D1 rows written/day (shared)
+
+With staging enabled for limited testing (~1-2k requests/day, ~50k reads, ~5k writes):
+- Total requests: ~13.4k/day (13.4% of limit)
+- Total D1 reads: ~350k/day (7% of limit)
+- Total D1 writes: ~15k/day (15% of limit)
+
+**Recommendation:** Enable staging with the constraint that it receives minimal traffic (manual testing and notification latency verification only). Cron trigger usage at 40% (2 of 5) leaves limited room for future expansion but is acceptable for MVP.
 
 ## CI (GitHub Actions, public repo)
 
