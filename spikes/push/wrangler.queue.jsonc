@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "growtracks-spike0-push-queue",
+  "main": "src/queue.ts",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true
+  },
+  "limits": {
+    "cpu_ms": 10
+  },
+  "vars": {
+    "SPIKE_MODE": "queue"
+  },
+  // Before deploying, create the queue once:
+  //   pnpm exec wrangler queues create growtracks-spike0-push-q
+  // Note: To switch between batch size 1 and 10, update max_batch_size below and redeploy.
+  "queues": {
+    "producers": [
+      {
+        "binding": "PUSH_QUEUE",
+        "queue": "growtracks-spike0-push-q"
+      }
+    ],
+    "consumers": [
+      {
+        "queue": "growtracks-spike0-push-q",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1,
+        "max_retries": 1
+      }
+    ]
+  }
+}

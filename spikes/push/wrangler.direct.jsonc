@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "growtracks-spike0-push-direct",
+  "main": "src/direct.ts",
+  "compatibility_date": "2026-12-27",
+  "observability": {
+    "enabled": true
+  },
+  "limits": {
+    "cpu_ms": 10
+  },
+  // Non-secret config. VAPID keys and SPIKE_ADMIN_TOKEN live in .dev.vars or `wrangler secret put`.
+  "vars": {
+    "SPIKE_MODE": "direct"
+  }
+}

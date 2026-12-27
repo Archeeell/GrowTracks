@@ -1,0 +1,15 @@
+# Copy to .dev.vars (git-ignored) for local `wrangler dev`.
+# For deployed Workers, set each via: pnpm exec wrangler secret put <NAME> -c wrangler.direct.jsonc
+# (and repeat with -c wrangler.queue.jsonc for the queue variant).
+#
+# Generate VAPID keys inside spikes/push/ with:
+#   pnpm exec pushforge vapid
+#
+# VAPID_PUBLIC_KEY: URL-safe base64 public key from `pushforge vapid`
+VAPID_PUBLIC_KEY=
+# VAPID_PRIVATE_KEY: Single-line JSON JWK private key from `pushforge vapid`
+VAPID_PRIVATE_KEY=
+# VAPID_SUBJECT: mailto: or https:// contact URL for push services
+VAPID_SUBJECT=mailto:your-email@example.com
+# SPIKE_ADMIN_TOKEN: Random bearer token guarding /subscribe and /run/* endpoints on the public workers.dev URL
+SPIKE_ADMIN_TOKEN=

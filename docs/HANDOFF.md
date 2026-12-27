@@ -5,15 +5,20 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.1 round 2 review** on branch `docs/t0.1-rework-r1` (`a5e31ee`) — **verdict: PASS** (`docs/reviews/T0.1-r2.md`). Both Major findings (#1 D-021 primary source, #2 short-branch/review gate) and all four Minor findings (#3–#6) from round 1 are resolved; only one non-blocking Minor note carries over to Phase 1 (verify `r³ + 30r` / `Legendary Wizard` figures against the cleared O-003 catalog source). Merged to `main` and pushed to `origin/main` (`1d0cfdc`). Previously, **T0.3** merged via PR #1 (`b878f74`) and **T0.1-r1** merged (`144757a`).
+- **Last role:** Architect.
+- **Last session summary:** Started **T0.4 (Spike 0)** on branch `spike/t0.4-push-spike` (not merged). Created isolated throwaway spike in `spikes/push/` with pinned `wrangler@4.177.0` and `@pushforge/builder@2.0.5` (root `package.json` and `pnpm-lock.yaml` untouched), verified current Cloudflare Workers & Queues free-tier limits via Cloudflare docs, and drafted `docs/spikes/spike-0-push.md`. Blocked on human steps: `wrangler login`, setting VAPID/admin secrets, live deployment measurement runs, and real phone push confirmation.
 
 ## Next task
 
-1. **T0.4 (Architect):** Spike 0 to prove push works on free plan. Person must have free Cloudflare account and Wrangler logged in before starting.
+1. **T0.4 (Architect, continuation in same branch `spike/t0.4-push-spike`):** After the person runs `wrangler login`, generates VAPID keys + `SPIKE_ADMIN_TOKEN`, deploys both variants, confirms a real push arrives on their phone, and captures the live benchmark outputs / `wrangler tail` CPU metrics, fill the measurement table and final verdict in `docs/spikes/spike-0-push.md`, then request Tech Lead review.
 
 ## Done since the last gate
 
+- **T0.4 in progress — Spike 0 harness ready on `spike/t0.4-push-spike` (awaiting live human runs & verdict):**
+  - Isolated spike package created at `spikes/push/` (excluded from `pnpm-workspace.yaml`; root `package.json` and `pnpm-lock.yaml` untouched) with exact pinned versions: `wrangler@4.177.0`, `@pushforge/builder@2.0.5`, `@cloudflare/workers-types@5.20261223.1`, `typescript@5.9.3`.
+  - Implemented `src/shared.ts`, `src/direct.ts` (`wrangler.direct.jsonc`), `src/queue.ts` (`wrangler.queue.jsonc`), `.dev.vars.example`, and `spikes/push/README.md` (bearer-protected endpoints, synthetic P-256 subscription generator, minimal installable PWA + SW test page).
+  - Verified Cloudflare Workers & Queues free-tier docs (2026-12-27): **50 external subrequests** + **1,000 internal Cloudflare service subrequests** per invocation (Feb 11, 2026 changelog); **6 simultaneous open connections** freed after response headers arrive (Apr 9, 2026 changelog); **Cloudflare Queues IS available on Workers Free** since Feb 4, 2026 with **10,000 ops/day** (~3 ops/msg) and **24 h non-configurable retention**.
+  - Created `docs/spikes/spike-0-push.md` with verified limits, exact measurement table (values pending live Cloudflare run), and preliminary T0.5 observations. Did not touch `docs/ARCHITECTURE.md` or close O-004/O-007.
 - Planning documents created (PRD, architecture, design, database, API, security, testing, DevOps, roadmap, roles, phase tasks).
 - **T0.1 complete — Tech Lead PASS (round 2: `docs/reviews/T0.1-r2.md`, merged to `main` at `1d0cfdc`):**
   - D-021: Primary source `https://growtopia.fandom.com/wiki/Worlds` (retrieved 2026-12-27), provisional wording removed, GrowTracks UX normalization and non-mirrored reserved names noted.
@@ -32,7 +37,7 @@ The last agent session updates this file before it ends. The next session, in an
 
 ## Blockers
 
-- For T0.4 (Spike 0): Person must create free Cloudflare account and sign in with Wrangler.
+- For T0.4 (Spike 0): Wrangler is installed in `spikes/push/`, but **not logged in yet**. Person needs to run `wrangler login`, generate VAPID keys + `SPIKE_ADMIN_TOKEN`, deploy both variants, test real push on phone, and share the live benchmark + `wrangler tail` outputs so `docs/spikes/spike-0-push.md` can be filled with measured numbers and a PASS/FAIL verdict.
 - Person verification still needed for `DATA-SOURCES.md` before Phase 1 (O-003).
 
 ## Proposed decision changes
@@ -55,6 +60,11 @@ None.
   - Cron trigger usage now at 40% (2 of 5 free-tier limit); limited room for future expansion.
   - Staging must remain minimal traffic to stay within budget; not for load testing.
   - Total estimated usage with staging: ~13.4k req/day (13.4%), ~350k D1 reads/day (7%), ~15k D1 writes/day (15%).
-- **Architect (T0.4/T0.5):** `TICK_BATCH` (50) and `SEND_BATCH` (25) are provisional until Spike 0. Also re-verify free-tier table in T0.5.
+- **Architect (T0.4/T0.5):**
+  - `TICK_BATCH` (50) and `SEND_BATCH` (25) remain provisional until live Spike 0 numbers are recorded.
+  - Note for T0.5 free-tier table update: verify Feb 2026 subrequest split (50 external / 1,000 internal Cloudflare services), Apr 2026 relaxed 6-connection rule, and Feb 2026 Queues Free Plan availability (10,000 ops/day, 24 h retention, 10,000 queues).
+  - Note for T0.5 O-007 library pick: `@pushforge/builder@2.0.5` (MIT, zero deps, Web Crypto API) compiled cleanly with Workers types and includes a built-in `pushforge vapid` CLI; verify runtime CPU cost in live Spike 0 run before finalizing O-007.
+  - `spikes/push/` uses `pnpm --ignore-workspace install --lockfile=false` to keep `wrangler` out of root `package.json` and `pnpm-lock.yaml`.
+  - No secrets or push subscriptions were saved in the repo; VAPID keys printed during setup must be regenerated or stored only in `.dev.vars` / Cloudflare secrets.
 - **Person action (before T0.4):** Create free Cloudflare account, sign in with Wrangler, and optionally create public GitHub repo (or defer GitHub repo until Phase 1).
 - **Person action (before Phase 1):** Verify DATA-SOURCES.md sources for O-003.
