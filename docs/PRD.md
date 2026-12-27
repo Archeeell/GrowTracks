@@ -52,7 +52,7 @@ Acceptance criteria (AC) are the contract with QA. Each is testable as written.
 - AC2. Given an item deactivated by the admin, then it is absent from the picker but existing trackers still show its name.
 
 ### FR-04 Worlds
-- AC1. Given a new world name, when saved, then it is normalized (trimmed, uppercase) and validated by the rules in `DECISIONS.md` O-001.
+- AC1. Given a new world name, when saved, then it is normalized (trimmed, uppercase) and validated by the rules in `DECISIONS.md` D-021.
 - AC2. Given a world whose normalized name already exists for this user, when saved, then the API returns `conflict`. Another user may use the same name.
 - AC3. Given a world with trackers, when the user confirms deletion, then the world and its trackers are deleted.
 

@@ -17,7 +17,7 @@ Owner: PM role. No catalog seed is committed until its source is marked **Cleare
 
 ## Notes for verification (Person action required)
 
-**Before T0.2 (Architect scaffold):**
+**Before Phase 1 (per O-003):**
 1. Confirm items.dat location and extraction method is acceptable for personal use.
 2. Provide exact community database repository URL if available.
 3. Access growtopia.fandom.com/wiki to verify content license (typically shown in page footer).
