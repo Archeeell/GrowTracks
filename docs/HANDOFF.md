@@ -6,11 +6,11 @@ The last agent session updates this file before it ends. The next session, in an
 
 - **Phase:** 0 (Foundation and Spike), in progress.
 - **Last role:** DevOps.
-- **Last session summary:** Completed **T0.3** on branch `chore/t0.3-ci-wrangler`. GitHub Actions CI workflow added (`.github/workflows/ci.yml`), Wrangler config stub created (`apps/api/wrangler.jsonc` with dev/staging/production environments), `.dev.vars.example` added, and O-005 investigated and decided: staging environment is **feasible** within Cloudflare free tier limits (documented in `docs/DEVOPS.md` and `docs/DECISIONS.md` as D-024). All checks pass: `pnpm install --frozen-lockfile`, `pnpm run check`, and `pnpm audit` (no vulnerabilities). Ready for Tech Lead review.
+- **Last session summary:** **T0.3 COMPLETE** on PR #1 (`chore/t0.3-ci-wrangler`). CI workflow green: all checks pass (Check ✅, Secret Scan ✅, E2E skipped). Completion criterion met: "CI green on a PR". GitHub Actions CI workflow added (`.github/workflows/ci.yml`), Wrangler config stub created (`apps/api/wrangler.jsonc` with dev/staging/production environments), `.dev.vars.example` added, and O-005 investigated and decided as D-024: staging environment is **feasible** within Cloudflare free tier limits. Ready for Tech Lead review and merge.
 
 ## Next task
 
-Tech Lead review of T0.3 (`chore/t0.3-ci-wrangler`), then T0.4 (Architect): Spike 0 to prove push works on free plan.
+Tech Lead review of PR #1 (T0.3 `chore/t0.3-ci-wrangler`), then merge after PASS. After merge, T0.4 (Architect): Spike 0 to prove push works on free plan.
 
 ## Done since the last gate
 
