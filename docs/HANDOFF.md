@@ -6,17 +6,16 @@ The last agent session updates this file before it ends. The next session, in an
 
 - **Phase:** 0 (Foundation and Spike), in progress.
 - **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.1 round 2 review** on branch `docs/t0.1-rework-r1` (`a5e31ee`) — **verdict: PASS** (`docs/reviews/T0.1-r2.md`). Both Major findings (#1 D-021 primary source, #2 short-branch/review gate) and all four Minor findings (#3–#6) from round 1 are resolved; only one non-blocking Minor note carries over to Phase 1 (verify `r³ + 30r` / `Legendary Wizard` figures against the cleared O-003 catalog source). Approved to merge `docs/t0.1-rework-r1` into `main` (and push `main` to `origin`). Previously, **T0.3** merged via PR #1 (`b878f74`) and **T0.1-r1** merged locally (`144757a`).
+- **Last session summary:** Completed **T0.1 round 2 review** on branch `docs/t0.1-rework-r1` (`a5e31ee`) — **verdict: PASS** (`docs/reviews/T0.1-r2.md`). Both Major findings (#1 D-021 primary source, #2 short-branch/review gate) and all four Minor findings (#3–#6) from round 1 are resolved; only one non-blocking Minor note carries over to Phase 1 (verify `r³ + 30r` / `Legendary Wizard` figures against the cleared O-003 catalog source). Merged to `main` and pushed to `origin/main` (`1d0cfdc`). Previously, **T0.3** merged via PR #1 (`b878f74`) and **T0.1-r1** merged (`144757a`).
 
 ## Next task
 
-1. Merge `docs/t0.1-rework-r1` into `main` and push `main` (includes `144757a` and the T0.1 round 2 PASS) to `origin`.
-2. **T0.4 (Architect):** Spike 0 to prove push works on free plan. Person must have free Cloudflare account and Wrangler logged in before starting.
+1. **T0.4 (Architect):** Spike 0 to prove push works on free plan. Person must have free Cloudflare account and Wrangler logged in before starting.
 
 ## Done since the last gate
 
 - Planning documents created (PRD, architecture, design, database, API, security, testing, DevOps, roadmap, roles, phase tasks).
-- **T0.1 complete — Tech Lead PASS (round 2: `docs/reviews/T0.1-r2.md`, approved to merge from `docs/t0.1-rework-r1`):**
+- **T0.1 complete — Tech Lead PASS (round 2: `docs/reviews/T0.1-r2.md`, merged to `main` at `1d0cfdc`):**
   - D-021: Primary source `https://growtopia.fandom.com/wiki/Worlds` (retrieved 2026-12-27), provisional wording removed, GrowTracks UX normalization and non-mirrored reserved names noted.
   - D-022: Exact URLs (`Science_Station`, `Legendary_Wizard`, Ubisoft FAQ 977), corrected rounding (`8,006,000 s` ≈ `92.7 days`), disabled wiki infoboxes (Feb 2025) flagged for Phase 1 seed cross-check (O-003).
   - D-023 & FR-05 AC2: Explicit cross-references added (`D-018`, `NFR-06`, `S-01`, `D-022`).
@@ -43,7 +42,7 @@ None.
 ## Notes for the next session
 
 - **T0.3 CI details:**
-  - GitHub Actions pinned versions: `checkout@v4.2.2` (SHA: `11bd71901bbe5b1630ceea73d27597364c9af683`), `pnpm/action-setup@v4.0.0` (SHA: `fe02b34f77f8bc703788d5817da081398fad5dd2`), `setup-node@v4.1.0` (SHA: `39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), `gitleaks-action@v2.3.6` (SHA: `1f2d10fb689bc07a5f56f8f0700f6b1cf54c6966`).
+  - GitHub Actions pinned versions: `checkout@v4.2.2` (SHA: `11bd71901bbe5b1630ceea73d27597364c9af683`), `pnpm/action-setup@v4.0.0` (SHA: `fe02b34f77f8bc703788d5817da081398fad5dd2`), `setup-node@v4.1.0` (SHA: `39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), `gitleaks-action@v2.3.6` (SHA: `44c470ffc35caa8b1eb3e8012ca53c2f9bea4eb5`).
   - E2E job condition uses `contains(github.event.pull_request.files.*.filename, 'apps/')` — may need refinement when E2E tests exist.
   - CI uses `pnpm/action-setup` without explicit version (reads from `packageManager` field per pnpm docs).
   - `pnpm audit` currently passes with no vulnerabilities; threshold set to `--audit-level=high` per DEVOPS.md.
