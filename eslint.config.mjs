@@ -1,8 +1,14 @@
 import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+const spikesImportPattern = {
+  group: ['spikes', 'spikes/*', '**/spikes', '**/spikes/*', '**/spikes/**'],
+  message: 'Workspace packages and apps must never import from spikes/.',
+};
+
+export default defineConfig(
   {
     ignores: [
       '**/node_modules/**',
@@ -43,6 +49,7 @@ export default tseslint.config(
               group: ['@growtracks/*'],
               message: 'packages/contract must not import other workspace packages.',
             },
+            spikesImportPattern,
           ],
         },
       ],
@@ -59,7 +66,19 @@ export default tseslint.config(
               group: ['@growtracks/*'],
               message: 'packages/db must not import other workspace packages.',
             },
+            spikesImportPattern,
           ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['tools/catalog-import/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [spikesImportPattern],
         },
       ],
     },
@@ -72,9 +91,40 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@growtracks/api', '@growtracks/api/*', '@growtracks/db', '@growtracks/db/*'],
+              group: [
+                '@growtracks/api',
+                '@growtracks/api/*',
+                '@growtracks/db',
+                '@growtracks/db/*',
+                '@growtracks/catalog-import',
+                '@growtracks/catalog-import/*',
+              ],
               message: 'apps/web must only import shared code from @growtracks/contract.',
             },
+            spikesImportPattern,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['apps/api/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@growtracks/web',
+                '@growtracks/web/*',
+                '@growtracks/catalog-import',
+                '@growtracks/catalog-import/*',
+              ],
+              message:
+                'apps/api must only import shared code from @growtracks/contract and @growtracks/db.',
+            },
+            spikesImportPattern,
           ],
         },
       ],

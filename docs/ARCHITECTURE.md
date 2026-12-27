@@ -115,7 +115,7 @@ Verified from Cloudflare docs in Dec 2026. Task T0.5 re-verifies and date-stamps
 - **READY is derived** (`now ≥ ready_at` and `status='active'`), never stored.
 - **Snapshot durations.** Trackers copy the catalog default at creation (D-014).
 - **Idempotent actions.** Harvest on a non-READY tracker returns `conflict`, so retries cannot double-apply.
-- **Constants** live in `packages/contract/src/limits.ts`: `MAX_WORLDS_PER_USER=50`, `MAX_TRACKERS_PER_USER=300`, `WORLD_NAME_MIN_LENGTH=1`, `WORLD_NAME_MAX_LENGTH=24`, `DURATION_MIN_SECONDS=31`, `DURATION_MAX_SECONDS=31536000`, `LABEL_MAX=40`, `PLANTED_AT_FUTURE_TOLERANCE_SECONDS=60`, `TICK_BATCH`, `SEND_BATCH`.
+- **Constants** live in `packages/contract/src/limits.ts`: `MAX_WORLDS_PER_USER=50`, `MAX_TRACKERS_PER_USER=300`, `WORLD_NAME_MIN_LENGTH=1`, `WORLD_NAME_MAX_LENGTH=24`, `WORLD_NAME_PATTERN=/^[A-Z0-9]+$/`, `DURATION_MIN_SECONDS=31`, `DURATION_MAX_SECONDS=31536000`, `LABEL_MAX=40`, `PLANTED_AT_FUTURE_TOLERANCE_SECONDS=60`, `TICK_BATCH` (provisional `50`), `SEND_BATCH` (provisional `25`; both tuned after Spike 0).
 - **Budgets.** Every handler and the tick stay within 50 subrequests and the CPU limit; record measured numbers in the PR.
 - **Errors** follow `API-CONTRACT.md`. Internal errors never leak details to clients.
 
