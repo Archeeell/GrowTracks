@@ -29,6 +29,7 @@ Settled decisions (Dec 2026 planning interview) are not re-debated. To change on
 | D-021 | World names: 1–24 characters, A-Z and 0-9 only (normalized to uppercase, trimmed). Conservative rule pending gameplay verification. Source: PM decision 2026-12-25, to be verified from actual world creation during development. |
 | D-022 | Duration bounds: minimum 31 seconds (Rarity 1 farmables), maximum 31,536,000 seconds (365 days). Minimum is correct per formula r³+30r. Maximum covers longest known item (Legendary Wizard: 13w 1d 15h 53m 20s ≈ 92 days per Growtopia Wiki) with wide buffer. Formula applies to most seeds but not all special items; cap must be re-checked when catalog seed is built (Phase 1). Defined in `packages/contract/src/limits.ts`. Sources: Growtopia Wiki (Legendary Wizard, Victrola, Science Station, Checker Wallpaper entries, retrieved 2026-12-27); official grow time formula r³+30r. |
 | D-023 | Email storage: No. OAuth provides display name and avatar; no feature requires email. Privacy-first. Source: PM decision 2026-12-21, working default confirmed. |
+| D-024 | Staging environment: Yes, feasible within Cloudflare free tier. Consumes 2% of Workers quota (2/100), 20% of D1 databases (2/10), 40% of cron triggers (2/5). Staging is for manual testing and notification latency verification only, with minimal traffic (~1-2k requests/day). Source: DevOps investigation 2026-12-27, Cloudflare Workers Platform documentation. |
 
 ## Open
 
@@ -36,7 +37,6 @@ Settled decisions (Dec 2026 planning interview) are not re-debated. To change on
 |---|---|---|---|
 | O-003 | License and ToS check for each catalog data source before any seed is committed. | PM | Phase 1 |
 | O-004 | Spike 0 verdict: direct push vs queue consumer. | Architect | Phase 0 |
-| O-005 | Is a staging environment possible within free limits? | DevOps | Phase 0 |
 | O-006 | Rate-limit mechanism that works on the free tier without KV. | Architect + Security | Phase 2 |
 | O-007 | Library picks: Web Push on Workers, i18n, OpenAPI generator, PWA plugin. | Architect | Phase 0 |
 | O-009 | Session lifetime. Working default: 30 days, refreshed at most once per day. | Security | Phase 2 |

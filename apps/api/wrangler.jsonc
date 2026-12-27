@@ -1,0 +1,95 @@
+// Cloudflare Workers configuration
+// Docs: https://developers.cloudflare.com/workers/configuration/
+{
+  "name": "growtracks-api",
+  "compatibility_date": "2024-12-01",
+  "main": "src/index.ts",
+
+  // Local development uses .dev.vars for secrets
+  // Production secrets: wrangler secret put <NAME>
+
+  "observability": {
+    "enabled": true,
+  },
+
+  // D1 database binding
+  // Setup: Create D1 database and update ID here
+  // Local: wrangler d1 create growtracks-db
+  // Production: separate database instance
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "growtracks-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+    },
+  ],
+
+  // Cron trigger for notification tick (every minute)
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+
+  // Queue binding (if Spike 0 requires it per D-019)
+  // Uncomment and configure after Spike 0 verdict
+  // "queues": {
+  //   "producers": [
+  //     {
+  //       "binding": "NOTIFICATION_QUEUE",
+  //       "queue": "growtracks-notifications"
+  //     }
+  //   ],
+  //   "consumers": [
+  //     {
+  //       "queue": "growtracks-notifications",
+  //       "max_batch_size": 10,
+  //       "max_batch_timeout": 5
+  //     }
+  //   ]
+  // },
+
+  // Resource limits (free tier)
+  "limits": {
+    "cpu_ms": 10,
+  },
+
+  // Build configuration
+  "build": {
+    "command": "pnpm run build",
+  },
+
+  // Development environment
+  "env": {
+    "dev": {
+      "name": "growtracks-api-dev",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "growtracks-db-local",
+          "database_id": "local",
+        },
+      ],
+    },
+    // Staging environment (O-005: feasible within free limits)
+    // For manual testing and notification latency verification only
+    "staging": {
+      "name": "growtracks-api-staging",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "growtracks-db-staging",
+          "database_id": "REPLACE_WITH_STAGING_D1_DATABASE_ID",
+        },
+      ],
+    },
+    "production": {
+      "name": "growtracks-api",
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "growtracks-db",
+          "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
+        },
+      ],
+    },
+  },
+}

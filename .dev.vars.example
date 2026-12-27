@@ -1,0 +1,27 @@
+# .dev.vars.example
+# Template for local development secrets (Wrangler dev)
+# Copy to .dev.vars and fill with real values
+# .dev.vars is git-ignored and never committed
+
+# Application origin for OAuth redirects
+APP_ORIGIN=http://localhost:8787
+
+# Discord OAuth
+DISCORD_CLIENT_ID=
+DISCORD_CLIENT_SECRET=
+
+# Google OAuth
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+
+# OAuth state cookie signing (generate random 32+ byte string)
+COOKIE_SIGNING_SECRET=
+
+# Web Push VAPID keys (generate once with web-push or similar tool)
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
+VAPID_SUBJECT=mailto:you@example.com
+
+# Admin access (comma-separated provider:id pairs)
+# Example: discord:123456789012345678,google:109876543210987654321
+ADMIN_OAUTH_IDS=
