@@ -58,7 +58,7 @@ Acceptance criteria (AC) are the contract with QA. Each is testable as written.
 
 ### FR-05 Create tracker
 - AC1. Given a world and a catalog item, when the user saves with the default duration, then `duration_seconds` equals the catalog default, `planted_at` is now, and `ready_at = planted_at + duration_seconds`.
-- AC2. Given a custom duration, when it is within the min/max bounds, then it is accepted; outside the bounds it returns `validation_failed`.
+- AC2. Given a custom duration, when it is within the min/max bounds in `DECISIONS.md` D-022, then it is accepted; outside the bounds it returns `validation_failed`.
 - AC3. Given a backdated `planted_at` (not in the future, 60 s tolerance), when `ready_at` is already past, then the tracker is READY immediately.
 - AC4. Given the same item twice in one world, then both trackers are allowed; an optional label (max 40 chars) tells them apart.
 
