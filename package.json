@@ -1,0 +1,33 @@
+{
+  "name": "growtracks",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Free, public, mobile-first PWA for Growtopia players to track farm and provider harvest timers.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present run typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "pnpm -r --if-present run build",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "4.1.12"
+  }
+}

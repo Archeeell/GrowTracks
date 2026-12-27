@@ -1,0 +1,13 @@
+{
+  "name": "@growtracks/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@growtracks/contract": "workspace:*",
+    "@growtracks/db": "workspace:*"
+  }
+}
