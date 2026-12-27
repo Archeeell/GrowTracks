@@ -5,29 +5,29 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** DevOps.
-- **Last session summary:** **T0.3 COMPLETE** on PR #1 (`chore/t0.3-ci-wrangler`). CI workflow green: all checks pass (Check ✅, Secret Scan ✅, E2E skipped). Completion criterion met: "CI green on a PR". GitHub Actions CI workflow added (`.github/workflows/ci.yml`), Wrangler config stub created (`apps/api/wrangler.jsonc` with dev/staging/production environments), `.dev.vars.example` added, and O-005 investigated and decided as D-024: staging environment is **feasible** within Cloudflare free tier limits. Ready for Tech Lead review and merge.
+- **Last role:** Tech Lead.
+- **Last session summary:** **T0.3 MERGED** (PR #1) after Tech Lead PASS review (`docs/reviews/T0.3-r1.md`). CI workflow green on PR, O-005 decided as D-024, all deliverables complete. Branch `chore/t0.3-ci-wrangler` merged to `main` and deleted. Ready for T0.4.
 
 ## Next task
 
-Tech Lead review of PR #1 (T0.3 `chore/t0.3-ci-wrangler`), then merge after PASS. After merge, T0.4 (Architect): Spike 0 to prove push works on free plan.
+T0.4 (Architect): Spike 0 to prove push works on free plan. Person must have free Cloudflare account and Wrangler logged in before starting.
 
 ## Done since the last gate
 
 - Planning documents created (PRD, architecture, design, database, API, security, testing, DevOps, roadmap, roles, phase tasks).
 - **T0.1 complete:** Three Phase 0 open items resolved (D-021, D-022, D-023); DATA-SOURCES.md drafted.
 - **T0.2 complete — Tech Lead PASS:** Monorepo scaffold merged to `main` after round 2 review.
-- **T0.3 complete — awaiting Tech Lead review (branch `chore/t0.3-ci-wrangler`):**
-  - **CI workflow** (`.github/workflows/ci.yml`): GitHub Actions with pnpm/action-setup reading `packageManager` field, Node 22+, frozen lockfile install, `pnpm run check`, `pnpm audit --audit-level=high`, Gitleaks secret scanning. E2E job runs conditionally on PRs touching `apps/` or with `[phase-exit]` in title.
-  - **Wrangler config** (`apps/api/wrangler.jsonc`): dev/staging/production environments with D1 bindings, cron trigger (`* * * * *`), queue binding commented out (pending Spike 0 verdict per D-019), observability enabled, placeholders for database IDs (not committed).
-  - **`.dev.vars` handling**: `.dev.vars.example` created matching `.env.example` structure; `.gitignore` already excludes `.dev.vars` and `.dev.vars.*`.
-  - **O-005 decided as D-024**: Staging environment is **feasible** within Cloudflare free tier (100 Workers/account allows 2, 10 D1 databases allows 2, 5 cron triggers allows 2). Staging consumes 2% Workers quota, 20% D1 quota, 40% cron quota. Minimal traffic constraint (~1-2k req/day) documented. Source: Cloudflare Workers Platform docs via Context7, 2026-12-27.
-  - All action versions pinned with SHA256 hashes; least-privilege permissions (`contents: read`).
-  - `pnpm install --frozen-lockfile`, `pnpm run check`, `pnpm audit` all pass; no new dependencies added.
+- **T0.3 complete — Tech Lead PASS (round 1: `docs/reviews/T0.3-r1.md`, merged via PR #1):**
+  - **CI workflow** (`.github/workflows/ci.yml`): GitHub Actions with pnpm/action-setup, Node 22+, frozen lockfile, `pnpm run check`, `pnpm audit --audit-level=high`, Gitleaks secret scanning. All checks green on PR.
+  - **Wrangler config** (`apps/api/wrangler.jsonc`): dev/staging/production environments with D1 bindings, cron trigger, queue binding commented (pending Spike 0).
+  - **`.dev.vars.example`** created matching `.env.example`.
+  - **O-005 decided as D-024**: Staging feasible (2% Workers, 20% D1, 40% cron). Documented in DEVOPS.md.
+  - All GitHub Actions pinned with SHA256 hashes; least-privilege permissions.
+  - No new dependencies added (S-12 compliant).
 
 ## Blockers
 
-None for Tech Lead review of T0.3. For T0.4 (Spike 0), free Cloudflare account and Wrangler login are needed. Person verification is still needed for `DATA-SOURCES.md` before Phase 1 (O-003).
+For T0.4 (Spike 0): Person must create free Cloudflare account and sign in with Wrangler. Person verification still needed for DATA-SOURCES.md before Phase 1 (O-003).
 
 ## Proposed decision changes
 
