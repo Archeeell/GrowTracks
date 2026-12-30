@@ -5,17 +5,17 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Architect.
-- **Last session summary:** Completed **T0.4 (Spike 0)** on branch `spike/t0.4-push-spike` (not merged). Measured live on the Cloudflare Workers Free plan across both variants: **Direct (`N = 1, 10, 25, 50`)**, **Queue (`max_batch_size = 1` and `10`)**, and a real Web Push notification delivered to **Infinix Note 50 Pro (Android 16, Chrome)**. Filled the complete measurement table and verdict in `docs/spikes/spike-0-push.md`: **PASS via Queue consumer (`D-019` fallback #1)** — 100/100 delivered in **5–14 s** with 0 errors (`max_batch_size = 1` keeps every invocation strictly ≤ 10 ms CPU). Did not modify `docs/ARCHITECTURE.md` or close O-004/O-007 (reserved for T0.5).
+- **Last role:** Tech Lead.
+- **Last session summary:** Completed **T0.4 round 1 review** on branch `spike/t0.4-push-spike` (`9855f94`, `97fca60`) — **verdict: PASS** (`docs/reviews/T0.4-r1.md`). Zero Blockers, zero Majors, 4 non-blocking Minor findings/carry-overs (`0.27` vs `0.40 s/msg` wording on `batch=1`, Phase 4 real-device Queue + 100-msg re-check, D1/keygen CPU caveat, `.dev.vars.example` route comment). Scope boundaries, `S-09`/`S-11`/`S-12`, internal math, `pnpm run check`, and `spikes/push` typecheck all verified. Ready to merge to `main` (not yet merged).
 
 ## Next task
 
-1. **Tech Lead review of T0.4** on branch `spike/t0.4-push-spike` (`docs/spikes/spike-0-push.md`, `spikes/push/`). Do NOT merge until PASS.
+1. **Merge `spike/t0.4-push-spike` into `main`** (Tech Lead PASS recorded in `docs/reviews/T0.4-r1.md`), and delete the temporary deployed Cloudflare spike Workers/queue (`growtracks-spike0-push-direct`, `growtracks-spike0-push-queue`, `growtracks-spike0-push-q`).
 2. After T0.4 merges: **T0.5 (Architect)** — update `docs/ARCHITECTURE.md` with Queue consumer verdict, re-verify/date-stamp the free-tier table, settle `O-004` and `O-007`, and remove `"limits": { "cpu_ms": 10 }` from `apps/api/wrangler.jsonc` (Cloudflare rejects it on Workers Free with error `100328`).
 
 ## Done since the last gate
 
-- **T0.4 complete — Spike 0 measured live & verdict recorded on `spike/t0.4-push-spike` (awaiting Tech Lead review):**
+- **T0.4 complete — Tech Lead PASS (round 1: `docs/reviews/T0.4-r1.md`, branch `spike/t0.4-push-spike`, ready to merge to `main`):**
   - Isolated spike package in `spikes/push/` (excluded from `pnpm-workspace.yaml`; root `package.json` and `pnpm-lock.yaml` untouched) with exact pinned versions: `wrangler@4.177.0`, `@pushforge/builder@2.0.5`, `@cloudflare/workers-types@5.20261223.1`, `typescript@5.9.3`.
   - Added `"compatibility_flags": ["global_fetch_strictly_public"]` so self-sink `fetch()` returns `HTTP 201` instead of `404` (error 1042), and removed `"limits": { "cpu_ms": 10 }` (rejected by Cloudflare API on Workers Free with error `100328`).
   - Live measurements pulled from Cloudflare Workers Observability (self-sink, `HTTP 201`):
