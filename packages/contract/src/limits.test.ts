@@ -3,11 +3,15 @@ import {
   DURATION_MAX_SECONDS,
   DURATION_MIN_SECONDS,
   LABEL_MAX,
+  MAX_PUSH_SUBSCRIPTIONS_PER_USER,
   MAX_TRACKERS_PER_USER,
   MAX_WORLDS_PER_USER,
+  OUTBOX_LEASE_SECONDS,
+  OUTBOX_MAX_ATTEMPTS,
   PLANTED_AT_FUTURE_TOLERANCE_SECONDS,
   SEND_BATCH,
   TICK_BATCH,
+  TICK_USER_BATCH,
   WORLD_NAME_MAX_LENGTH,
   WORLD_NAME_MIN_LENGTH,
   WORLD_NAME_PATTERN,
@@ -40,7 +44,11 @@ describe('contract limits', () => {
   it('defines tracker input and notifier batch bounds', () => {
     expect(LABEL_MAX).toBe(40);
     expect(PLANTED_AT_FUTURE_TOLERANCE_SECONDS).toBe(60);
-    expect(TICK_BATCH).toBeGreaterThan(0);
-    expect(SEND_BATCH).toBeGreaterThan(0);
+    expect(MAX_PUSH_SUBSCRIPTIONS_PER_USER).toBe(5);
+    expect(TICK_USER_BATCH).toBe(100);
+    expect(TICK_BATCH).toBe(TICK_USER_BATCH);
+    expect(SEND_BATCH).toBe(1);
+    expect(OUTBOX_LEASE_SECONDS).toBe(120);
+    expect(OUTBOX_MAX_ATTEMPTS).toBeGreaterThanOrEqual(3);
   });
 });
