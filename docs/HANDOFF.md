@@ -11,10 +11,10 @@ The last agent session updates this file before it ends. The next session, in an
 ## Next task
 
 1. **T0.5 (Architect)** — update `docs/ARCHITECTURE.md` with Queue consumer verdict, re-verify/date-stamp the free-tier table, settle `O-004` and `O-007`, and remove `"limits": { "cpu_ms": 10 }` from `apps/api/wrangler.jsonc` (Cloudflare rejects it on Workers Free with error `100328`).
-2. Clean up temporary deployed Cloudflare spike Workers/queue (`growtracks-spike0-push-direct`, `growtracks-spike0-push-queue`, `growtracks-spike0-push-q`).
 
 ## Done since the last gate
 
+- **Spike 0 Cloudflare cleanup complete:** Deleted temporary Workers (`growtracks-spike0-push-direct`, `growtracks-spike0-push-queue` after removing it as queue consumer) and queue (`growtracks-spike0-push-q`). Verified via `wrangler queues list` and Cloudflare Workers API (`result: []`).
 - **T0.4 complete — Tech Lead PASS (round 1: `docs/reviews/T0.4-r1.md`, merged to `main` at `b0c02b5`):**
   - Isolated spike package in `spikes/push/` (excluded from `pnpm-workspace.yaml`; root `package.json` and `pnpm-lock.yaml` untouched) with exact pinned versions: `wrangler@4.177.0`, `@pushforge/builder@2.0.5`, `@cloudflare/workers-types@5.20261223.1`, `typescript@5.9.3`.
   - Added `"compatibility_flags": ["global_fetch_strictly_public"]` so self-sink `fetch()` returns `HTTP 201` instead of `404` (error 1042), and removed `"limits": { "cpu_ms": 10 }` (rejected by Cloudflare API on Workers Free with error `100328`).
@@ -43,7 +43,6 @@ The last agent session updates this file before it ends. The next session, in an
 ## Blockers
 
 - Person verification still needed for `DATA-SOURCES.md` before Phase 1 (O-003).
-- Reminder: after Tech Lead review of T0.4, delete the temporary deployed spike Workers (`growtracks-spike0-push-direct`, `growtracks-spike0-push-queue`) and queue (`growtracks-spike0-push-q`).
 
 ## Proposed decision changes
 
