@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "growtracks-spike0-push-direct",
+  "main": "src/direct.ts",
+  "compatibility_date": "2026-12-27",
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "observability": {
+    "enabled": true
+  },
+  // Do NOT set "limits.cpu_ms" on Workers Free — API rejects it with error 100328.
+  // The Free plan enforces 10 ms CPU automatically.
+  // Non-secret config. VAPID keys and SPIKE_ADMIN_TOKEN live in .dev.vars or `wrangler secret put`.
+  "vars": {
+    "SPIKE_MODE": "direct"
+  }
+}

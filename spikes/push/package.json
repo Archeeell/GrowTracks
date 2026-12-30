@@ -1,0 +1,24 @@
+{
+  "name": "growtracks-spike-0-push",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Throwaway Spike 0 experiment proving Web Push delivery on Cloudflare Workers free plan.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "dev": "wrangler dev",
+    "deploy:direct": "wrangler deploy -c wrangler.direct.jsonc",
+    "deploy:queue": "wrangler deploy -c wrangler.queue.jsonc",
+    "tail:direct": "wrangler tail -c wrangler.direct.jsonc --format json",
+    "tail:queue": "wrangler tail -c wrangler.queue.jsonc --format json",
+    "vapid": "pushforge vapid"
+  },
+  "dependencies": {
+    "@pushforge/builder": "2.0.5"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261223.1",
+    "typescript": "5.9.3",
+    "wrangler": "4.177.0"
+  }
+}
