@@ -5,17 +5,22 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Architect.
-- **Last session summary:** Completed **T0.5 rework (round 1 → round 2)** on branch `docs/t0.5-architecture-limits` addressing `docs/reviews/T0.5-r1.md`: fixed **Major #1** (`CHANGELOG.md` `### Contract` entry for `packages/contract/src/limits.ts` changes) and addressed **Minors #2, #3, #5, #6, #7** (500-msg `sendBatch()` chunking & partial-failure `lease_until = NULL` recovery, separate 100-row retry re-enqueue cap, `vapid_auth_error` log counter on `401`/`403`, `.5%`/`.25%` precision in ops/day budget table, `0.40 s/msg` correction in `docs/spikes/spike-0-push.md:40`, `FR-09 AC2` / `D-003` per-device summary wording, and D1 write-multiplier note). Minor #4 cross-doc items carried over to Database (`docs/DATABASE.md`) and DevOps (`docs/DEVOPS.md`). `pnpm run check` green. Ready for Tech Lead re-review (T0.5 round 2).
+- **Last role:** Tech Lead.
+- **Last session summary:** Completed **T0.5 round 2 review** on branch `docs/t0.5-architecture-limits` (rework commit `62bd434`, base `main` at `d4a225f`) — **verdict: PASS** (`docs/reviews/T0.5-r2.md`). **Major #1** (`CHANGELOG.md` `### Contract` entry) and **Minors #2, #3, #5, #6, #7** are all resolved; **Minor #4** cross-doc carry-overs (`docs/DATABASE.md`, `docs/DEVOPS.md:56`) remain cleanly tracked for Database/DevOps without overstepping role ownership. Zero Blockers, zero Majors, zero regressions; `pnpm run check` green. Ready to merge `docs/t0.5-architecture-limits` into `main` pending user approval.
 
 ## Next task
 
-1. **Tech Lead re-review of T0.5 (round 2)** on branch `docs/t0.5-architecture-limits`; merge only after PASS.
-2. After T0.5 PASS & merge: **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
+1. **Merge `docs/t0.5-architecture-limits` into `main`** (awaiting user approval; T0.5 round 2 PASS).
+2. **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
 3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
 
+- **T0.5 round 2 review — PASS (`docs/reviews/T0.5-r2.md` on `docs/t0.5-architecture-limits`):**
+  - Verified Major #1 resolved (`CHANGELOG.md:18-24` `### Contract` entry covers all T0.5 `limits.ts` changes per `docs/API-CONTRACT.md:13` and `D-013`).
+  - Verified Minors #2, #3, #5, #6, #7 resolved (`500`-msg `sendBatch()` chunking & partial-failure `lease_until = NULL` recovery, separate 100-row retry cap, `vapid_auth_error` log counter on `401`/`403`, exact `49.5%`/`74.25%`/`103.5%` budget percentages, `0.40 s/msg` in `docs/spikes/spike-0-push.md:40`, `FR-09 AC2`/`D-003` per-device summary wording & D1 write-multiplier note).
+  - Minor #4 cross-doc carry-overs remain tracked below for Database (`docs/DATABASE.md`) and DevOps (`docs/DEVOPS.md:56`).
+  - Zero regressions/scope drift; `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 4/4, build). Ready to merge pending user confirmation.
 - **T0.5 rework complete (ready for round 2 re-review) on branch `docs/t0.5-architecture-limits`:**
   - **Major #1 fixed:** Added `### Contract` entry in `CHANGELOG.md` under `## [Unreleased]` documenting all T0.5 `packages/contract/src/limits.ts` additions/changes (`MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5`, `TICK_USER_BATCH = 100`, `TICK_BATCH` alias `50 -> 100`, `SEND_BATCH` `25 -> 1`, `OUTBOX_LEASE_SECONDS = 120`, `OUTBOX_MAX_ATTEMPTS = 3`), referencing `D-025` and `docs/ARCHITECTURE.md` §4B & §7.
   - **Minor #2 fixed (`docs/ARCHITECTURE.md` §4B):** Clarified that up to `100 × 5 = 500` messages per tick are chunked into sequential `sendBatch()` calls of ≤ 100; on partial/failed `sendBatch()`, un-enqueued IDs clear `lease_until = NULL` (chunked to ≤ 100 bound params) so the next tick retries immediately instead of waiting 120 s; step 4 uses a separate explicit `TICK_USER_BATCH` (`100`) cap for due retries/expired leases.
