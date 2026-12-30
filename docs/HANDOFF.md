@@ -5,18 +5,23 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Architect.
-- **Last session summary:** Completed **T0.5** on branch `docs/t0.5-architecture-limits` — updated `docs/ARCHITECTURE.md` with the Queue consumer architecture (`D-019` fallback #1), re-verified and date-stamped the free-tier table (`2026-12-30`), settled **O-004 (`D-025`)** and **O-007 (`D-026`)**, fixed `apps/api/wrangler.jsonc` (removed `limits.cpu_ms` and broken `build` block, updated `compatibility_date` to `2026-12-27`, configured distinct `NOTIFICATION_QUEUE` producer/consumer bindings per env with `max_batch_size = 1` and `max_retries = 0`), updated `packages/contract/src/limits.ts` (`TICK_USER_BATCH = 100`, `SEND_BATCH = 1`, `MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5`, `OUTBOX_LEASE_SECONDS = 120`, `OUTBOX_MAX_ATTEMPTS = 3`), and verified `wrangler deploy --dry-run` for `dev`, `staging`, and `production` plus `pnpm run check`. Awaiting Tech Lead review of T0.5.
+- **Last role:** Tech Lead.
+- **Last session summary:** Completed **T0.5 round 1 review** on branch `docs/t0.5-architecture-limits` (commit `3ae6483`, base `main` at `d4a225f`) — **verdict: REWORK** (`docs/reviews/T0.5-r1.md`). All 5 technical requirements verified (Wrangler dry-runs green on `dev`, `staging`, `production`; user-scoped claiming; Queue design & ops/day budget math; `max_batch_size = 1` + Phase 4 drain/real-device requirements; live Cloudflare docs re-verified incl. D1 `1,000` queries/invocation Free limit `dateModified: 2026-12-23`; O-007 npm licenses/versions; `pnpm run check` green). **1 Major** finding: `packages/contract/src/limits.ts` changed without updating `CHANGELOG.md` under `### Contract` (per `docs/API-CONTRACT.md:13`, `D-013`, precedent T0.2-r1 Major #2). 6 non-blocking Minor findings/carry-overs recorded. Not merged.
 
 ## Next task
 
-1. **Tech Lead review of T0.5** on branch `docs/t0.5-architecture-limits`.
-2. After T0.5 PASS & merge: **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
-3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
+1. **Architect rework for T0.5 (round 1 → round 2)** on branch `docs/t0.5-architecture-limits`: fix **Major #1** (`CHANGELOG.md` `### Contract` entry for `limits.ts` changes) and optionally address Minors #2–#7 (esp. Minor #2 partial-`sendBatch()` lease wording).
+2. **Tech Lead re-review of T0.5 (round 2)**; merge only after PASS.
+3. After T0.5 PASS & merge: **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
+4. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
 
-- **T0.5 complete (awaiting Tech Lead review) on branch `docs/t0.5-architecture-limits`:**
+- **T0.5 round 1 review — REWORK (`docs/reviews/T0.5-r1.md` on `docs/t0.5-architecture-limits`):**
+  - Verified all 5 T0.5 review requirements, role/scope boundaries, `S-09`/`S-11`/`S-12`, O-007 npm metadata (all MIT, exact versions, Zod v4 compatible), live Cloudflare docs (`D1 Limits` `dateModified: 2026-12-23`, `Workers Limits` `2026-12-22`, `Queues`/`D1 Pricing`/`KV` `2026-10-30`, changelogs), `pnpm run check`, and `wrangler deploy --dry-run` on `dev`, `staging`, `production` (temp outdir removed).
+  - **1 Major (#1):** Missing `### Contract` entry in `CHANGELOG.md` for `packages/contract/src/limits.ts` changes.
+  - **6 Minors (#2–#7):** partial-`sendBatch()` lease / 500-msg chunking clarification; `401`/`403` VAPID error counter note; cross-doc carry-overs (`docs/DATABASE.md` nullable `subscription_id` + `lease_until`, `docs/DEVOPS.md:56` queue ops estimate); budget table `.5%` rounding; `docs/spikes/spike-0-push.md:40` `0.27` → `0.40 s/msg`; `FR-09 AC2` per-device wording.
+- **T0.5 implemented (REWORK requested — see `docs/reviews/T0.5-r1.md`) on branch `docs/t0.5-architecture-limits`:**
   - `apps/api/wrangler.jsonc`: removed `"limits": { "cpu_ms": 10 }` (error `100328` on Free) and broken `"build": { "command": "pnpm run build" }` (no `build` script in `apps/api/package.json`); updated `compatibility_date` from `2024-12-01` to `2026-12-27`; configured explicit non-inheritable `queues` producer/consumer bindings per env with distinct queue names (`growtracks-notifications-local`, `growtracks-notifications-dev`, `growtracks-notifications-staging`, `growtracks-notifications`), `max_batch_size: 1`, `max_batch_timeout: 1`, `max_retries: 0`. Verified via `wrangler@4.177.0 deploy --dry-run` on `dev`, `staging`, and `production`.
   - `docs/ARCHITECTURE.md`:
     - Documented **user-scoped claiming** (`TICK_USER_BATCH = 100` distinct users instead of tracker-limited `TICK_BATCH = 50`) so one user with 60 due trackers cannot starve other users past the 2-minute target.
