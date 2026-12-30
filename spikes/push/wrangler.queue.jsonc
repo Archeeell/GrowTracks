@@ -3,12 +3,12 @@
   "name": "growtracks-spike0-push-queue",
   "main": "src/queue.ts",
   "compatibility_date": "2026-12-27",
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "observability": {
     "enabled": true
   },
-  "limits": {
-    "cpu_ms": 10
-  },
+  // Do NOT set "limits.cpu_ms" on Workers Free — API rejects it with error 100328.
+  // The Free plan enforces 10 ms CPU automatically.
   "vars": {
     "SPIKE_MODE": "queue"
   },
@@ -25,7 +25,7 @@
     "consumers": [
       {
         "queue": "growtracks-spike0-push-q",
-        "max_batch_size": 10,
+        "max_batch_size": 1,
         "max_batch_timeout": 1,
         "max_retries": 1
       }
