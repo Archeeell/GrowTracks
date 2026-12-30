@@ -6,13 +6,43 @@ The last agent session updates this file before it ends. The next session, in an
 
 - **Phase:** 0 (Foundation and Spike), in progress.
 - **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.4 round 1 review** on branch `spike/t0.4-push-spike` (`9855f94`, `97fca60`) — **verdict: PASS** (`docs/reviews/T0.4-r1.md`). Zero Blockers, zero Majors, 4 non-blocking Minor findings/carry-overs (`0.27` vs `0.40 s/msg` wording on `batch=1`, Phase 4 real-device Queue + 100-msg re-check, D1/keygen CPU caveat, `.dev.vars.example` route comment). Scope boundaries, `S-09`/`S-11`/`S-12`, internal math, `pnpm run check`, and `spikes/push` typecheck all verified. Merged to `main` (`b0c02b5`).
+- **Last session summary:** Completed **T0.5 round 2 review** on branch `docs/t0.5-architecture-limits` (rework commit `62bd434`, base `main` at `d4a225f`) — **verdict: PASS** (`docs/reviews/T0.5-r2.md`). **Major #1** (`CHANGELOG.md` `### Contract` entry) and **Minors #2, #3, #5, #6, #7** are all resolved; **Minor #4** cross-doc carry-overs (`docs/DATABASE.md`, `docs/DEVOPS.md:56`) remain cleanly tracked for Database/DevOps without overstepping role ownership. Zero Blockers, zero Majors, zero regressions; `pnpm run check` green. Ready to merge `docs/t0.5-architecture-limits` into `main` pending user approval.
 
 ## Next task
 
-1. **T0.5 (Architect)** — update `docs/ARCHITECTURE.md` with Queue consumer verdict, re-verify/date-stamp the free-tier table, settle `O-004` and `O-007`, and remove `"limits": { "cpu_ms": 10 }` from `apps/api/wrangler.jsonc` (Cloudflare rejects it on Workers Free with error `100328`).
+1. **Merge `docs/t0.5-architecture-limits` into `main`** (awaiting user approval; T0.5 round 2 PASS).
+2. **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
+3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
+
+- **T0.5 round 2 review — PASS (`docs/reviews/T0.5-r2.md` on `docs/t0.5-architecture-limits`):**
+  - Verified Major #1 resolved (`CHANGELOG.md:18-24` `### Contract` entry covers all T0.5 `limits.ts` changes per `docs/API-CONTRACT.md:13` and `D-013`).
+  - Verified Minors #2, #3, #5, #6, #7 resolved (`500`-msg `sendBatch()` chunking & partial-failure `lease_until = NULL` recovery, separate 100-row retry cap, `vapid_auth_error` log counter on `401`/`403`, exact `49.5%`/`74.25%`/`103.5%` budget percentages, `0.40 s/msg` in `docs/spikes/spike-0-push.md:40`, `FR-09 AC2`/`D-003` per-device summary wording & D1 write-multiplier note).
+  - Minor #4 cross-doc carry-overs remain tracked below for Database (`docs/DATABASE.md`) and DevOps (`docs/DEVOPS.md:56`).
+  - Zero regressions/scope drift; `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 4/4, build). Ready to merge pending user confirmation.
+- **T0.5 rework complete (ready for round 2 re-review) on branch `docs/t0.5-architecture-limits`:**
+  - **Major #1 fixed:** Added `### Contract` entry in `CHANGELOG.md` under `## [Unreleased]` documenting all T0.5 `packages/contract/src/limits.ts` additions/changes (`MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5`, `TICK_USER_BATCH = 100`, `TICK_BATCH` alias `50 -> 100`, `SEND_BATCH` `25 -> 1`, `OUTBOX_LEASE_SECONDS = 120`, `OUTBOX_MAX_ATTEMPTS = 3`), referencing `D-025` and `docs/ARCHITECTURE.md` §4B & §7.
+  - **Minor #2 fixed (`docs/ARCHITECTURE.md` §4B):** Clarified that up to `100 × 5 = 500` messages per tick are chunked into sequential `sendBatch()` calls of ≤ 100; on partial/failed `sendBatch()`, un-enqueued IDs clear `lease_until = NULL` (chunked to ≤ 100 bound params) so the next tick retries immediately instead of waiting 120 s; step 4 uses a separate explicit `TICK_USER_BATCH` (`100`) cap for due retries/expired leases.
+  - **Minor #3 fixed (`docs/ARCHITECTURE.md` §4B):** Added dedicated `vapid_auth_error` structured log counter/category for non-retryable `401`/`403` push responses.
+  - **Minor #4 noted (cross-doc carry-over, outside Architect ownership):** See notes below for Database (`docs/DATABASE.md`) and DevOps (`docs/DEVOPS.md:56`); added D1 per-device write-multiplier note in `docs/ARCHITECTURE.md` §5.
+  - **Minor #5 fixed (`docs/ARCHITECTURE.md` §4B):** Updated Queue ops/day percentages to exact precision (`49.5%`, `74.25%`, `103.5%`).
+  - **Minor #6 fixed (`docs/spikes/spike-0-push.md:40`):** Corrected `~0.27 s/msg, ~27 s est.` to `~0.40 s/msg, ~40 s est. for 100 msgs`.
+  - **Minor #7 fixed (`docs/ARCHITECTURE.md` §4B):** Clarified how `FR-09 AC2` / `D-003` ("one push per user per tick") maps to one grouped summary push per registered device, with `tracker_ids` stored in `notification_outbox` and summary derived by the consumer from D1.
+- **T0.5 round 1 review — REWORK (`docs/reviews/T0.5-r1.md` on `docs/t0.5-architecture-limits`):**
+  - Verified all 5 T0.5 review requirements, role/scope boundaries, `S-09`/`S-11`/`S-12`, O-007 npm metadata (all MIT, exact versions, Zod v4 compatible), live Cloudflare docs (`D1 Limits` `dateModified: 2026-12-23`, `Workers Limits` `2026-12-22`, `Queues`/`D1 Pricing`/`KV` `2026-10-30`, changelogs), `pnpm run check`, and `wrangler deploy --dry-run` on `dev`, `staging`, `production` (temp outdir removed).
+  - **1 Major (#1):** Missing `### Contract` entry in `CHANGELOG.md` for `packages/contract/src/limits.ts` changes.
+  - **6 Minors (#2–#7):** partial-`sendBatch()` lease / 500-msg chunking clarification; `401`/`403` VAPID error counter note; cross-doc carry-overs (`docs/DATABASE.md` nullable `subscription_id` + `lease_until`, `docs/DEVOPS.md:56` queue ops estimate); budget table `.5%` rounding; `docs/spikes/spike-0-push.md:40` `0.27` → `0.40 s/msg`; `FR-09 AC2` per-device wording.
+- **T0.5 implemented (REWORK requested — see `docs/reviews/T0.5-r1.md`) on branch `docs/t0.5-architecture-limits`:**
+  - `apps/api/wrangler.jsonc`: removed `"limits": { "cpu_ms": 10 }` (error `100328` on Free) and broken `"build": { "command": "pnpm run build" }` (no `build` script in `apps/api/package.json`); updated `compatibility_date` from `2024-12-01` to `2026-12-27`; configured explicit non-inheritable `queues` producer/consumer bindings per env with distinct queue names (`growtracks-notifications-local`, `growtracks-notifications-dev`, `growtracks-notifications-staging`, `growtracks-notifications`), `max_batch_size: 1`, `max_batch_timeout: 1`, `max_retries: 0`. Verified via `wrangler@4.177.0 deploy --dry-run` on `dev`, `staging`, and `production`.
+  - `docs/ARCHITECTURE.md`:
+    - Documented **user-scoped claiming** (`TICK_USER_BATCH = 100` distinct users instead of tracker-limited `TICK_BATCH = 50`) so one user with 60 due trackers cannot starve other users past the 2-minute target.
+    - Specified **Queue consumer design**: re-enqueue with D1 lease (`OUTBOX_LEASE_SECONDS = 120`), single retry owner (D1 outbox with `max_retries = 0` on Queue consumer; consumer always `msg.ack()`s after persisting state), ID-only messages (`{ outbox_id }`), per-device granularity with `MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5`, and Queue ops/day budget table covering 1–2+ devices and retries (flags 2 devices + 10% retry = `9,900/10,000` ops/day = **99%**, with mitigation path to 1 msg/user if usage approaches 50%).
+    - Recorded **Phase 4 requirement**: run a **100-message drain test at `max_batch_size = 1`** and verify a real-device push end-to-end through the Queue consumer (with D1 calls included).
+    - Re-verified and date-stamped free-tier limits table from official Cloudflare docs on **`2026-12-30`**, including `D1 Limits` (`dateModified: 2026-12-23`): **1,000 queries per Worker invocation on Free** (`db.batch()` counts as 1 query), 50 external / 1,000 internal subrequests, 6 simultaneous header-wait connections, 7-day D1 Time Travel, 50 MB query result limit, Sep 1 2026 hard D1 daily enforcement, and Feb 4 2026 Queues Free plan (10,000 ops/day, 24 h retention).
+    - Added **O-007 library picks** table (`@pushforge/builder@2.0.5`, `i18next@27.2.17` + `react-i18next@18.0.5`, `@asteasolutions/zod-to-openapi@9.3.0` + optional `@hono/zod-openapi@1.7.3`, `vite-plugin-pwa@2.0.0`).
+  - `docs/DECISIONS.md`: closed **O-004** as **D-025** and **O-007** as **D-026**; removed both from Open table.
+  - `packages/contract/src/limits.ts` (+ unit tests in `limits.test.ts`): added `MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5`, `TICK_USER_BATCH = 100` (keeping `TICK_BATCH` alias for compatibility), `SEND_BATCH = 1`, `OUTBOX_LEASE_SECONDS = 120`, `OUTBOX_MAX_ATTEMPTS = 3`.
 
 - **Spike 0 Cloudflare cleanup complete:** Deleted temporary Workers (`growtracks-spike0-push-direct`, `growtracks-spike0-push-queue` after removing it as queue consumer) and queue (`growtracks-spike0-push-q`). Verified via `wrangler queues list` and Cloudflare Workers API (`result: []`).
 - **T0.4 complete — Tech Lead PASS (round 1: `docs/reviews/T0.4-r1.md`, merged to `main` at `b0c02b5`):**
@@ -55,21 +85,19 @@ None.
   - E2E job condition uses `contains(github.event.pull_request.files.*.filename, 'apps/')` — may need refinement when E2E tests exist.
   - CI uses `pnpm/action-setup` without explicit version (reads from `packageManager` field per pnpm docs).
   - `pnpm audit` currently passes with no vulnerabilities; threshold set to `--audit-level=high` per DEVOPS.md.
+- **T0.5 notes & follow-ups:**
+  - `apps/api/wrangler.jsonc` uses `compatibility_date: "2026-12-27"` (dates ≥ `2026-08-04` enable Node.js compatibility by default) and explicit per-env non-inheritable `d1_databases` and `queues` bindings with distinct queue names.
+  - Database role (Phase 1): update `docs/DATABASE.md` `notification_outbox` schema for **per-device delivery granularity**: nullable `subscription_id` (NULL for 0-sub `status='skipped'` rows), `lease_until`, `attempts`, `next_attempt_at`, and index `(status, next_attempt_at, lease_until)` so retry state is tracked per device without duplicating pushes to devices that already succeeded.
+  - DevOps role (Phase 0 exit / Phase 4): update `docs/DEVOPS.md:56` Queue ops estimate from `about 3,000` to `4,500–9,900` (500 DAU × 3 events/day, 1–2 devices + retries).
+  - Backend/DevOps (before Phase 4 deploy): create the actual Cloudflare queues (`growtracks-notifications-staging`, `growtracks-notifications`) alongside the D1 databases.
+  - DevOps/Tech Lead note: Queue ops/day at 500 DAU × 3 events/day hits **90–99%** of Free quota (10,000/day) if users average 2 devices; `docs/ARCHITECTURE.md` §4B records the 1-msg-per-user fallback if usage approaches 50%.
+  - `pnpm run check` and `wrangler deploy --dry-run` (all 3 envs) verified; no paid dependencies or secrets added.
 - **Wrangler config notes:**
   - Database IDs are placeholders (`REPLACE_WITH_*_D1_DATABASE_ID`); real IDs added when person creates D1 databases in Phase 0.
-  - Queue binding commented out; uncomment after Spike 0 verdict (D-019) if queue consumer is needed.
-  - Compatibility date set to `2024-12-01` (conservative, can update closer to deployment).
   - `main: "src/index.ts"` assumes Worker entry point at `apps/api/src/index.ts` (Backend will implement in later phases).
 - **Staging environment (D-024):**
   - Cron trigger usage now at 40% (2 of 5 free-tier limit); limited room for future expansion.
   - Staging must remain minimal traffic to stay within budget; not for load testing.
   - Total estimated usage with staging: ~13.4k req/day (13.4%), ~350k D1 reads/day (7%), ~15k D1 writes/day (15%).
-- **Architect (T0.5 handoff from Spike 0):**
-  - `TICK_BATCH`: enqueuing 100 msgs via `sendBatch()` took only **1–6 ms CPU**, so `TICK_BATCH = 50` easily fits inside the cron tick's 10 ms Free CPU limit.
-  - `SEND_BATCH`: with Queue consumer handling step 4, map to `max_batch_size`. Recommend `1` (strictly ≤ 10 ms CPU on every invocation including cold start) or `5` (~5 ms warm CPU). Queue ops/day depend on messages (3 ops/msg), not batch size.
-  - Config fix needed in T0.5: remove `"limits": { "cpu_ms": 10 }` from `apps/api/wrangler.jsonc` — Cloudflare API rejects explicit `limits.cpu_ms` on Workers Free (error `100328`).
-  - Free-tier table updates for T0.5: Feb 2026 subrequest split (50 external / 1,000 internal Cloudflare services), Apr 2026 relaxed 6-connection rule, and Feb 2026 Queues Free Plan availability (10,000 ops/day, 24 h retention, 10,000 queues).
-  - O-007 library pick observation: `@pushforge/builder@2.0.5` (MIT, zero deps, Web Crypto API) delivered a real push to Android Chrome (`Infinix Note 50 Pro`, Android 16) with `HTTP 201` and ~0.5–1.8 ms CPU/push.
-  - `spikes/push/` uses `pnpm --ignore-workspace install --lockfile=false` to keep `wrangler` out of root `package.json` and `pnpm-lock.yaml`.
-  - No secrets, IPs, or push subscriptions were committed to the repo.
+- **Architect (T0.5 handoff — closed):** All items above applied in T0.5 (`docs/ARCHITECTURE.md`, `docs/DECISIONS.md` D-025/D-026, `apps/api/wrangler.jsonc`, `packages/contract/src/limits.ts`).
 - **Person action (before Phase 1):** Verify DATA-SOURCES.md sources for O-003.

@@ -1,8 +1,10 @@
 // Cloudflare Workers configuration
 // Docs: https://developers.cloudflare.com/workers/configuration/
+// Do NOT set "limits.cpu_ms" on Workers Free — Cloudflare rejects it with error 100328.
+// The Free plan enforces 10 ms CPU automatically.
 {
   "name": "growtracks-api",
-  "compatibility_date": "2024-12-01",
+  "compatibility_date": "2026-12-27",
   "main": "src/index.ts",
 
   // Local development uses .dev.vars for secrets
@@ -12,52 +14,44 @@
     "enabled": true,
   },
 
-  // D1 database binding
-  // Setup: Create D1 database and update ID here
-  // Local: wrangler d1 create growtracks-db
-  // Production: separate database instance
+  // Top-level D1 binding (used for local default; non-inheritable, redefined per env below)
+  // Setup: Create D1 databases and replace placeholder IDs
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "growtracks-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_name": "growtracks-db-local",
+      "database_id": "local",
     },
   ],
 
   // Cron trigger for notification tick (every minute)
+  // Note: triggers is inheritable across environments
   "triggers": {
     "crons": ["* * * * *"],
   },
 
-  // Queue binding (if Spike 0 requires it per D-019)
-  // Uncomment and configure after Spike 0 verdict
-  // "queues": {
-  //   "producers": [
-  //     {
-  //       "binding": "NOTIFICATION_QUEUE",
-  //       "queue": "growtracks-notifications"
-  //     }
-  //   ],
-  //   "consumers": [
-  //     {
-  //       "queue": "growtracks-notifications",
-  //       "max_batch_size": 10,
-  //       "max_batch_timeout": 5
-  //     }
-  //   ]
-  // },
-
-  // Resource limits (free tier)
-  "limits": {
-    "cpu_ms": 10,
+  // Top-level Queue binding (local default; non-inheritable, redefined per env below)
+  // Spike 0 verdict (D-019 fallback #1): Queue consumer with max_batch_size = 1
+  // Single retry owner: app-level outbox retry owns backoff (max_retries = 0 here)
+  "queues": {
+    "producers": [
+      {
+        "binding": "NOTIFICATION_QUEUE",
+        "queue": "growtracks-notifications-local",
+      },
+    ],
+    "consumers": [
+      {
+        "queue": "growtracks-notifications-local",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 0,
+      },
+    ],
   },
 
-  // Build configuration
-  "build": {
-    "command": "pnpm run build",
-  },
-
-  // Development environment
+  // Environments
+  // Note: d1_databases and queues are non-inheritable and must be defined per env.
   "env": {
     "dev": {
       "name": "growtracks-api-dev",
@@ -68,8 +62,24 @@
           "database_id": "local",
         },
       ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "NOTIFICATION_QUEUE",
+            "queue": "growtracks-notifications-dev",
+          },
+        ],
+        "consumers": [
+          {
+            "queue": "growtracks-notifications-dev",
+            "max_batch_size": 1,
+            "max_batch_timeout": 1,
+            "max_retries": 0,
+          },
+        ],
+      },
     },
-    // Staging environment (O-005: feasible within free limits)
+    // Staging environment (D-024: feasible within free limits)
     // For manual testing and notification latency verification only
     "staging": {
       "name": "growtracks-api-staging",
@@ -80,6 +90,22 @@
           "database_id": "REPLACE_WITH_STAGING_D1_DATABASE_ID",
         },
       ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "NOTIFICATION_QUEUE",
+            "queue": "growtracks-notifications-staging",
+          },
+        ],
+        "consumers": [
+          {
+            "queue": "growtracks-notifications-staging",
+            "max_batch_size": 1,
+            "max_batch_timeout": 1,
+            "max_retries": 0,
+          },
+        ],
+      },
     },
     "production": {
       "name": "growtracks-api",
@@ -90,6 +116,22 @@
           "database_id": "REPLACE_WITH_PRODUCTION_D1_DATABASE_ID",
         },
       ],
+      "queues": {
+        "producers": [
+          {
+            "binding": "NOTIFICATION_QUEUE",
+            "queue": "growtracks-notifications",
+          },
+        ],
+        "consumers": [
+          {
+            "queue": "growtracks-notifications",
+            "max_batch_size": 1,
+            "max_batch_timeout": 1,
+            "max_retries": 0,
+          },
+        ],
+      },
     },
   },
 }

@@ -5,12 +5,13 @@
  * - Quotas & label length: docs/DECISIONS.md D-015, docs/PRD.md FR-05 & FR-15
  * - World names: docs/DECISIONS.md D-021
  * - Duration bounds: docs/DECISIONS.md D-022
- * - Tick & send batch sizes: docs/ARCHITECTURE.md section 4B & 5 (tunable after Spike 0)
+ * - Notifier, queue & subscription limits: docs/ARCHITECTURE.md section 4B & 5 (settled in T0.5)
  */
 
 // User quotas (D-015, FR-15)
 export const MAX_WORLDS_PER_USER = 50;
 export const MAX_TRACKERS_PER_USER = 300;
+export const MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5;
 
 // World name validation (D-021): trimmed, uppercase, A-Z and 0-9 only
 export const WORLD_NAME_MIN_LENGTH = 1;
@@ -29,6 +30,14 @@ export const LABEL_MAX = 40;
 // Backdating future-clock tolerance in seconds (FR-05 AC3)
 export const PLANTED_AT_FUTURE_TOLERANCE_SECONDS = 60;
 
-// Notifier cron tick batch sizes (provisional until Spike 0 / T0.4 measures free-tier budget)
-export const TICK_BATCH = 50;
-export const SEND_BATCH = 25;
+// Notifier cron tick & queue consumer limits (settled after Spike 0 / T0.5)
+// TICK_USER_BATCH caps due distinct users claimed per cron tick; due trackers per user are grouped per tick.
+export const TICK_USER_BATCH = 100;
+// SEND_BATCH maps to Queue consumer max_batch_size (1 keeps every invocation strictly <= 10 ms CPU).
+export const SEND_BATCH = 1;
+// Lease duration prevents duplicate re-enqueuing while an outbox row is already in flight on the queue.
+export const OUTBOX_LEASE_SECONDS = 120;
+// Max delivery attempts per device/outbox row (NFR-07: >= 3 attempts).
+export const OUTBOX_MAX_ATTEMPTS = 3;
+// Temporary alias kept for compatibility until callers migrate to TICK_USER_BATCH.
+export const TICK_BATCH = TICK_USER_BATCH;
