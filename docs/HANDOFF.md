@@ -5,18 +5,25 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.5 round 1 review** on branch `docs/t0.5-architecture-limits` (commit `3ae6483`, base `main` at `d4a225f`) — **verdict: REWORK** (`docs/reviews/T0.5-r1.md`). All 5 technical requirements verified (Wrangler dry-runs green on `dev`, `staging`, `production`; user-scoped claiming; Queue design & ops/day budget math; `max_batch_size = 1` + Phase 4 drain/real-device requirements; live Cloudflare docs re-verified incl. D1 `1,000` queries/invocation Free limit `dateModified: 2026-12-23`; O-007 npm licenses/versions; `pnpm run check` green). **1 Major** finding: `packages/contract/src/limits.ts` changed without updating `CHANGELOG.md` under `### Contract` (per `docs/API-CONTRACT.md:13`, `D-013`, precedent T0.2-r1 Major #2). 6 non-blocking Minor findings/carry-overs recorded. Not merged.
+- **Last role:** Architect.
+- **Last session summary:** Completed **T0.5 rework (round 1 → round 2)** on branch `docs/t0.5-architecture-limits` addressing `docs/reviews/T0.5-r1.md`: fixed **Major #1** (`CHANGELOG.md` `### Contract` entry for `packages/contract/src/limits.ts` changes) and addressed **Minors #2, #3, #5, #6, #7** (500-msg `sendBatch()` chunking & partial-failure `lease_until = NULL` recovery, separate 100-row retry re-enqueue cap, `vapid_auth_error` log counter on `401`/`403`, `.5%`/`.25%` precision in ops/day budget table, `0.40 s/msg` correction in `docs/spikes/spike-0-push.md:40`, `FR-09 AC2` / `D-003` per-device summary wording, and D1 write-multiplier note). Minor #4 cross-doc items carried over to Database (`docs/DATABASE.md`) and DevOps (`docs/DEVOPS.md`). `pnpm run check` green. Ready for Tech Lead re-review (T0.5 round 2).
 
 ## Next task
 
-1. **Architect rework for T0.5 (round 1 → round 2)** on branch `docs/t0.5-architecture-limits`: fix **Major #1** (`CHANGELOG.md` `### Contract` entry for `limits.ts` changes) and optionally address Minors #2–#7 (esp. Minor #2 partial-`sendBatch()` lease wording).
-2. **Tech Lead re-review of T0.5 (round 2)**; merge only after PASS.
-3. After T0.5 PASS & merge: **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
-4. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
+1. **Tech Lead re-review of T0.5 (round 2)** on branch `docs/t0.5-architecture-limits`; merge only after PASS.
+2. After T0.5 PASS & merge: **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
+3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
 
+- **T0.5 rework complete (ready for round 2 re-review) on branch `docs/t0.5-architecture-limits`:**
+  - **Major #1 fixed:** Added `### Contract` entry in `CHANGELOG.md` under `## [Unreleased]` documenting all T0.5 `packages/contract/src/limits.ts` additions/changes (`MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5`, `TICK_USER_BATCH = 100`, `TICK_BATCH` alias `50 -> 100`, `SEND_BATCH` `25 -> 1`, `OUTBOX_LEASE_SECONDS = 120`, `OUTBOX_MAX_ATTEMPTS = 3`), referencing `D-025` and `docs/ARCHITECTURE.md` §4B & §7.
+  - **Minor #2 fixed (`docs/ARCHITECTURE.md` §4B):** Clarified that up to `100 × 5 = 500` messages per tick are chunked into sequential `sendBatch()` calls of ≤ 100; on partial/failed `sendBatch()`, un-enqueued IDs clear `lease_until = NULL` (chunked to ≤ 100 bound params) so the next tick retries immediately instead of waiting 120 s; step 4 uses a separate explicit `TICK_USER_BATCH` (`100`) cap for due retries/expired leases.
+  - **Minor #3 fixed (`docs/ARCHITECTURE.md` §4B):** Added dedicated `vapid_auth_error` structured log counter/category for non-retryable `401`/`403` push responses.
+  - **Minor #4 noted (cross-doc carry-over, outside Architect ownership):** See notes below for Database (`docs/DATABASE.md`) and DevOps (`docs/DEVOPS.md:56`); added D1 per-device write-multiplier note in `docs/ARCHITECTURE.md` §5.
+  - **Minor #5 fixed (`docs/ARCHITECTURE.md` §4B):** Updated Queue ops/day percentages to exact precision (`49.5%`, `74.25%`, `103.5%`).
+  - **Minor #6 fixed (`docs/spikes/spike-0-push.md:40`):** Corrected `~0.27 s/msg, ~27 s est.` to `~0.40 s/msg, ~40 s est. for 100 msgs`.
+  - **Minor #7 fixed (`docs/ARCHITECTURE.md` §4B):** Clarified how `FR-09 AC2` / `D-003` ("one push per user per tick") maps to one grouped summary push per registered device, with `tracker_ids` stored in `notification_outbox` and summary derived by the consumer from D1.
 - **T0.5 round 1 review — REWORK (`docs/reviews/T0.5-r1.md` on `docs/t0.5-architecture-limits`):**
   - Verified all 5 T0.5 review requirements, role/scope boundaries, `S-09`/`S-11`/`S-12`, O-007 npm metadata (all MIT, exact versions, Zod v4 compatible), live Cloudflare docs (`D1 Limits` `dateModified: 2026-12-23`, `Workers Limits` `2026-12-22`, `Queues`/`D1 Pricing`/`KV` `2026-10-30`, changelogs), `pnpm run check`, and `wrangler deploy --dry-run` on `dev`, `staging`, `production` (temp outdir removed).
   - **1 Major (#1):** Missing `### Contract` entry in `CHANGELOG.md` for `packages/contract/src/limits.ts` changes.
@@ -75,7 +82,8 @@ None.
   - `pnpm audit` currently passes with no vulnerabilities; threshold set to `--audit-level=high` per DEVOPS.md.
 - **T0.5 notes & follow-ups:**
   - `apps/api/wrangler.jsonc` uses `compatibility_date: "2026-12-27"` (dates ≥ `2026-08-04` enable Node.js compatibility by default) and explicit per-env non-inheritable `d1_databases` and `queues` bindings with distinct queue names.
-  - Database role (Phase 1): finalize `notification_outbox` schema for **per-device delivery granularity** (`subscription_id`, `lease_until`, `attempts`, `next_attempt_at`) so retry state is tracked per device without duplicating pushes to devices that already succeeded.
+  - Database role (Phase 1): update `docs/DATABASE.md` `notification_outbox` schema for **per-device delivery granularity**: nullable `subscription_id` (NULL for 0-sub `status='skipped'` rows), `lease_until`, `attempts`, `next_attempt_at`, and index `(status, next_attempt_at, lease_until)` so retry state is tracked per device without duplicating pushes to devices that already succeeded.
+  - DevOps role (Phase 0 exit / Phase 4): update `docs/DEVOPS.md:56` Queue ops estimate from `about 3,000` to `4,500–9,900` (500 DAU × 3 events/day, 1–2 devices + retries).
   - Backend/DevOps (before Phase 4 deploy): create the actual Cloudflare queues (`growtracks-notifications-staging`, `growtracks-notifications`) alongside the D1 databases.
   - DevOps/Tech Lead note: Queue ops/day at 500 DAU × 3 events/day hits **90–99%** of Free quota (10,000/day) if users average 2 devices; `docs/ARCHITECTURE.md` §4B records the 1-msg-per-user fallback if usage approaches 50%.
   - `pnpm run check` and `wrangler deploy --dry-run` (all 3 envs) verified; no paid dependencies or secrets added.

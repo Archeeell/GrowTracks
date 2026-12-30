@@ -74,20 +74,21 @@ Adopted architecture (Spike 0 verdict, `D-019` fallback #1): **the cron tick onl
 2. **Claim due trackers by distinct user, not by tracker count:**
    - Select up to `TICK_USER_BATCH = 100` distinct `user_id` values that have at least one due tracker (`status='active' AND notified_at IS NULL AND ready_at <= now`), ordered by earliest `ready_at`, served by the partial index on `(ready_at) WHERE status='active' AND notified_at IS NULL` (`DATABASE.md`).
    - Why user-scoped instead of the old tracker-scoped `TICK_BATCH = 50`? One user harvesting/planting 60 trackers due at the same minute would have saturated a tracker-limited `TICK_BATCH = 50`, starving other users past the 2-minute target (G2 / NFR-01). Grouping by distinct `user_id` guarantees up to 100 users are notified per minute regardless of how many trackers each user has due.
-   - For each claimed user, fetch their due tracker IDs (capped in payload summary per FR-09 AC2: total count + up to 3 world names, though all due trackers for that user are marked notified in the batch).
+   - For each claimed user, fetch all their due tracker IDs. Per `FR-09 AC2` and `D-003` ("one push per user per tick"), all due trackers for a user in that tick are grouped into one summary notification (total count + up to 3 world names), delivered once **per registered device** (each device receives one summary push per tick). `notification_outbox` stores `tracker_ids` (all due IDs), and the consumer derives the summary count and up to 3 world names from D1 without placing user or world data in the queue message.
    - **Per-device granularity & subscription cap:** Load the user's active `push_subscriptions` IDs (capped at `MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5` per user).
-     - If the user has **0 subscriptions**: in one D1 `batch()`, insert one `notification_outbox` row with `status = 'skipped'` and set `notified_at = now` on the due trackers (the in-app READY badge still updates). Do **not** enqueue a message.
-     - If the user has **1..5 subscriptions**: in one D1 `batch()`, insert one `notification_outbox` row per `(user_id, subscription_id)` **or** one row per delivery target (Phase 1 Database schema finalization adds `subscription_id` or a child delivery table so retry state is tracked per device without duplicating pushes to devices that already succeeded), set `next_attempt_at = now`, `lease_until = now + OUTBOX_LEASE_SECONDS`, and set `notified_at = now` on the due trackers.
+     - If the user has **0 subscriptions**: in one D1 `batch()`, insert one `notification_outbox` row with `subscription_id = NULL` and `status = 'skipped'`, and set `notified_at = now` on the due trackers (the in-app READY badge still updates). Do **not** enqueue a message.
+     - If the user has **1..5 subscriptions**: in one D1 `batch()`, insert one `notification_outbox` row per `(user_id, subscription_id)` (Phase 1 Database schema finalization adds nullable `subscription_id` and `lease_until` so retry state is tracked per device without duplicating pushes to devices that already succeeded), set `next_attempt_at = now`, `lease_until = now + OUTBOX_LEASE_SECONDS`, and set `notified_at = now` on the due trackers.
      - **Single retry owner (`max_retries = 0` on the queue consumer):** The app-level outbox in D1 is the **only** retry owner. Queue-level retries are disabled (`max_retries = 0`) so Cloudflare does not silently multiply retries on top of our outbox backoff.
 3. **Enqueue ID-only messages (`sendBatch()`):**
    - Message body is strictly **ID-only**: `{ outbox_id: string }` (well under 100 bytes; zero `endpoint`, `p256dh`, `auth`, user names, or world names ever placed in the queue).
-   - Enqueue in chunks of up to 100 messages per `sendBatch()` call (Spike 0 measured 100 msgs in **1–6 ms CPU**).
+   - With up to `TICK_USER_BATCH = 100` claimed users and `MAX_PUSH_SUBSCRIPTIONS_PER_USER = 5` devices each, a tick can generate up to **500** new messages. Chunk them into sequential `sendBatch()` calls of at most **100 messages** (the Cloudflare `sendBatch` limit; Spike 0 measured 100 msgs in **1–6 ms CPU**).
+   - **Partial/failed `sendBatch()` recovery:** Because `lease_until` is set when claiming in step 2, track which chunks succeed. If any `sendBatch()` call throws or fails, immediately clear `lease_until = NULL` (in one D1 `UPDATE ... WHERE id IN (...)`, chunked to ≤ 100 bound params) for the un-enqueued `outbox_id`s so the very next cron tick re-enqueues them instead of waiting the full `OUTBOX_LEASE_SECONDS = 120` s (protecting `NFR-01` ≤ 2 min latency).
 4. **Re-enqueue due retries & expired leases:**
-   - Select up to `TICK_USER_BATCH` (or remaining `sendBatch` capacity) outbox rows where `status = 'pending' AND next_attempt_at <= now AND (lease_until IS NULL OR lease_until <= now)` (oldest first).
-   - Atomically claim them by setting `lease_until = now + OUTBOX_LEASE_SECONDS` (`120 s`), then enqueue `{ outbox_id }`.
+   - Separately from newly claimed work, select up to **`TICK_USER_BATCH` (`100`)** outbox rows where `status = 'pending' AND next_attempt_at <= now AND (lease_until IS NULL OR lease_until <= now)` (oldest first).
+   - Atomically claim them by setting `lease_until = now + OUTBOX_LEASE_SECONDS` (`120 s`), then enqueue `{ outbox_id }` via `sendBatch()` (at most 100 msgs per call). Clear `lease_until = NULL` for any un-enqueued IDs if `sendBatch()` fails.
    - Because each enqueue advances `lease_until` past the delivery target, a slow consumer or delayed tick will not double-enqueue an in-flight row. If a consumer crashes before updating the row, the lease expires after 120 s and the next tick re-enqueues it.
 5. Once an hour, prune `notification_outbox` rows older than 7 days (and expired `sessions`).
-6. Log tick statistics only (claimed users, trackers, enqueued count, re-enqueued retries, skipped count, duration) — never tokens, IDs tied to endpoints, or push payloads.
+6. Log tick statistics only (claimed users, trackers, enqueued count, re-enqueued retries, enqueue failures, skipped count, duration) — never tokens, IDs tied to endpoints, or push payloads.
 
 #### Consumer: `queue()` (`max_batch_size = 1`, `max_batch_timeout = 1`, `max_retries = 0`)
 Each invocation receives exactly **1 message** (`{ outbox_id }`), keeping every invocation strictly within the 10 ms Free CPU limit (Spike 0: `1–2 ms` warm, `7 ms` cold; `10/10` invocations ≤ 10 ms) and using only **1 external `fetch()`** (vs 50 limit) plus a handful of internal D1 calls (vs 1,000 limit).
@@ -104,8 +105,9 @@ Each invocation receives exactly **1 message** (`{ outbox_id }`), keeping every 
      - `attempts += 1`, increment `failure_count` on subscription.
      - If `attempts >= OUTBOX_MAX_ATTEMPTS` (`3`), mark `status = 'failed'`.
      - Otherwise keep `status = 'pending'`, set `next_attempt_at = now + backoff` (e.g., `60 s`, `300 s`), clear `lease_until = NULL`. The cron tick will re-enqueue it once `next_attempt_at <= now`.
+   - `401` or `403` (likely VAPID key/subject misconfiguration): mark `status = 'failed'` and increment a dedicated `vapid_auth_error` counter in structured consumer logs so silent configuration errors are visible in monitoring/runbook checks.
    - Other non-retryable `4xx`: mark `status = 'failed'`.
-5. Log outcome status code, attempt number, and duration — never `endpoint`, `p256dh`, `auth`, or tokens.
+5. Log outcome status code, error category (`vapid_auth_error` when `401`/`403`), attempt number, and duration — never `endpoint`, `p256dh`, `auth`, or tokens.
 
 #### Phase 4 design requirement (from T0.4 review & T0.5)
 Before Phase 4 exits, Backend/QA must verify:
@@ -120,11 +122,11 @@ Baseline assumption (500 DAU, 3 ready events/user/day = 1,500 ready events/day):
 | Scenario | Avg devices/user | Retry rate | Msgs/day | Ops/day (×3) | % of 10,000/day |
 |---|---|---|---|---|---|
 | 1 device, no retries | 1 | 0% | 1,500 | 4,500 | **45%** |
-| 1 device, 10% retry | 1 | 10% | 1,650 | 4,950 | **50%** |
-| 1.5 devices, 10% retry | 1.5 | 10% | 2,475 | 7,425 | **74%** |
+| 1 device, 10% retry | 1 | 10% | 1,650 | 4,950 | **49.5%** |
+| 1.5 devices, 10% retry | 1.5 | 10% | 2,475 | 7,425 | **74.25%** |
 | **2 devices, no retries** | 2 | 0% | 3,000 | 9,000 | **90%** |
 | **2 devices, 10% retry** | 2 | 10% | 3,300 | **9,900** | **99%** |
-| 2 devices, 15% retry | 2 | 15% | 3,450 | **10,350** | **104% (exceeds Free!)** |
+| 2 devices, 15% retry | 2 | 15% | 3,450 | **10,350** | **103.5% (exceeds Free!)** |
 
 **Budget implication (flag for Tech Lead / future scaling):** Per-device queue messages at `10,000 ops/day` hard-cap the Free plan at **~3,333 device deliveries/day** (including retries). At 500 DAU × 3 events/day:
 - It fits comfortably at **1 device/user** (~45–50% of quota).
@@ -153,7 +155,7 @@ Re-verified from official Cloudflare developer docs on **2026-12-30** (`dateModi
 | Cron triggers | 5 per account (15 min max wall time) | [Workers Limits](https://developers.cloudflare.com/workers/platform/limits/) (`2026-12-22`) | 2/5 used (production + staging per D-024); 3 remaining |
 | D1 databases / storage | 10 databases/account; 500 MB/db; 5 GB/account; **7-day Time Travel** | [D1 Limits](https://developers.cloudflare.com/d1/platform/limits/) (`2026-12-23`) | 2/10 DBs used (prod + staging); prune outbox & expired sessions |
 | **D1 queries per invocation** | **1,000** (Free; `db.batch()` counts as 1 query) — *doc updated `2026-12-23`* | [D1 Limits](https://developers.cloudflare.com/d1/platform/limits/) (`2026-12-23`) | Still batch writes (`db.batch()`) to cut round-trips, latency, and keep cron tick under 10 ms CPU |
-| D1 rows read / written | 5 M read/day; 100 k write/day (**hard-enforced since Sep 1, 2026**) | [D1 Pricing](https://developers.cloudflare.com/d1/platform/pricing/) (`2026-10-30`); [2026-09-01 changelog](https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/) | Index every hot query; partial index for tick; batch outbox writes |
+| D1 rows read / written | 5 M read/day; 100 k write/day (**hard-enforced since Sep 1, 2026**) | [D1 Pricing](https://developers.cloudflare.com/d1/platform/pricing/) (`2026-10-30`); [2026-09-01 changelog](https://developers.cloudflare.com/changelog/post/2026-09-01-d1-free-tier-limit-enforcement/) | Index every hot query; partial index for tick; batch outbox writes (per-device outbox rows add a small write multiplier per extra device, still well inside 100 k/day) |
 | D1 query result / row / params | 50 MB result (enforced Nov 4, 2026); 2 MB row; 100 bound params/query; 30 s SQL duration | [D1 Limits](https://developers.cloudflare.com/d1/platform/limits/) (`2026-12-23`) | Chunk `IN (...)` clauses to ≤ 100 params (important when grouping up to 100 users) |
 | KV writes | 1,000/day (100,000 reads/day; 1,000 ops/invocation) | [KV Limits](https://developers.cloudflare.com/kv/platform/limits/) (`2026-10-30`) | KV is not used for sessions or rate limits |
 | **Queues** | **10,000 ops/day** (~3 ops/msg; 10,000 queues); **24 h non-configurable retention**; max `sendBatch` 100 msgs / 256 KB; max consumer batch 100; 15 min consumer wall time; 128 KB msg (64 KB/op chunk) | [Queues Limits](https://developers.cloudflare.com/queues/platform/limits/) (`2026-10-30`); [Queues Pricing](https://developers.cloudflare.com/queues/platform/pricing/) (`2026-10-30`); [2026-02-04 changelog](https://developers.cloudflare.com/changelog/post/2026-02-04-queues-free-plan/) | ~3,333 msgs/day total including retries; ID-only msgs (< 100 B); `max_retries = 0` so outbox owns retries |
