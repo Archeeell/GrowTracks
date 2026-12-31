@@ -141,14 +141,16 @@ describe('contract schemas', () => {
     ).toBe(false);
   });
 
-  it('requires at least one field on PATCH schemas', () => {
+  it('requires at least one defined field on PATCH schemas', () => {
     expect(UpdateTrackerRequestSchema.safeParse({}).success).toBe(false);
+    expect(UpdateTrackerRequestSchema.safeParse({ label: undefined }).success).toBe(false);
     expect(UpdateAdminCatalogItemRequestSchema.safeParse({}).success).toBe(false);
+    expect(UpdateAdminCatalogItemRequestSchema.safeParse({ name: undefined }).success).toBe(false);
     expect(UpdateTrackerRequestSchema.safeParse({ label: null }).success).toBe(true);
     expect(UpdateAdminCatalogItemRequestSchema.safeParse({ is_active: false }).success).toBe(true);
   });
 
-  it('enforces HTTPS endpoints on push subscriptions (S-11)', () => {
+  it('enforces HTTPS endpoints and base64url keys on push subscriptions (S-11)', () => {
     const validKeys = {
       p256dh: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFg',
       auth: 'tBHItJI5svbpez7KI4CCXg',
@@ -157,6 +159,15 @@ describe('contract schemas', () => {
       CreatePushSubscriptionRequestSchema.safeParse({
         endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
         keys: validKeys,
+      }).success,
+    ).toBe(true);
+    expect(
+      CreatePushSubscriptionRequestSchema.safeParse({
+        endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+        keys: {
+          p256dh: `${validKeys.p256dh}==`,
+          auth: `${validKeys.auth}==`,
+        },
       }).success,
     ).toBe(true);
     expect(
@@ -171,6 +182,25 @@ describe('contract schemas', () => {
         keys: validKeys,
       }).success,
     ).toBe(false);
+    for (const badKey of [
+      '!@#$%^&*()_+-=[]{}',
+      'standard+base64/key',
+      'contains spaces in key',
+      'equals=in=middle=key',
+    ]) {
+      expect(
+        CreatePushSubscriptionRequestSchema.safeParse({
+          endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+          keys: { ...validKeys, p256dh: badKey },
+        }).success,
+      ).toBe(false);
+      expect(
+        CreatePushSubscriptionRequestSchema.safeParse({
+          endpoint: 'https://fcm.googleapis.com/fcm/send/abc',
+          keys: { ...validKeys, auth: badKey },
+        }).success,
+      ).toBe(false);
+    }
   });
 
   it('keeps NotificationQueueMessage strictly ID-only (D-025)', () => {
@@ -272,5 +302,103 @@ describe('generated OpenAPI document', () => {
 
     expect(committed.components?.securitySchemes?.sessionCookie).toBeDefined();
     expect(committed.components?.schemas?.NotificationQueueMessage).toBeDefined();
+  });
+
+  it('emits valid OpenAPI 3.1 JSON Schema structures without contradictory allOf or invalid examples', () => {
+    const doc = buildOpenApiDocument();
+    const schemas = (doc.components?.schemas ?? {}) as Record<string, Record<string, unknown>>;
+
+    function walk(node: unknown, pointer: string): void {
+      if (Array.isArray(node)) {
+        node.forEach((item, index) => walk(item, `${pointer}[${index}]`));
+        return;
+      }
+      if (!node || typeof node !== 'object') {
+        return;
+      }
+      const obj = node as Record<string, unknown>;
+
+      if (Array.isArray(obj.allOf)) {
+        const subschemas = obj.allOf.filter(
+          (entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object',
+        );
+        const hasRef = subschemas.some((entry) => typeof entry.$ref === 'string');
+        const hasClosedObject = subschemas.some((entry) => entry.additionalProperties === false);
+        const hasNullUnion = subschemas.some(
+          (entry) => Array.isArray(entry.type) && entry.type.includes('null'),
+        );
+
+        expect(hasClosedObject, `${pointer} combines allOf with additionalProperties: false`).toBe(
+          false,
+        );
+        expect(hasRef && hasNullUnion, `${pointer} combines allOf $ref with null type union`).toBe(
+          false,
+        );
+      }
+
+      if (typeof obj.pattern === 'string' && typeof obj.example === 'string') {
+        expect(
+          new RegExp(obj.pattern).test(obj.example),
+          `${pointer} example ${JSON.stringify(obj.example)} does not match pattern ${obj.pattern}`,
+        ).toBe(true);
+      }
+
+      for (const [key, value] of Object.entries(obj)) {
+        walk(value, `${pointer}.${key}`);
+      }
+    }
+
+    walk(doc, '$');
+
+    const adminCatalogItem = schemas.AdminCatalogItem;
+    expect(adminCatalogItem).toBeDefined();
+    expect(adminCatalogItem?.type).toBe('object');
+    expect(adminCatalogItem?.allOf).toBeUndefined();
+    expect(adminCatalogItem?.additionalProperties).toBe(false);
+    expect(Object.keys((adminCatalogItem?.properties ?? {}) as Record<string, unknown>)).toEqual(
+      expect.arrayContaining([
+        'id',
+        'kind',
+        'name',
+        'game_item_id',
+        'default_duration_seconds',
+        'is_active',
+        'source',
+        'created_at',
+        'updated_at',
+        'updated_by',
+      ]),
+    );
+
+    expect(schemas.Ulid?.type).toBe('string');
+    expect(schemas.EpochSeconds?.type).toBe('integer');
+    expect(schemas.NullableUlid?.type).toEqual(['string', 'null']);
+    expect(schemas.NullableEpochSeconds?.type).toEqual(['integer', 'null']);
+    expect(schemas.NullableTrackerLabel?.type).toEqual(['string', 'null']);
+    if (schemas.TrackerLabel) {
+      expect(schemas.TrackerLabel.type).toBe('string');
+    }
+
+    expect(schemas.UpdateTrackerRequest?.minProperties).toBe(1);
+    expect(schemas.UpdateAdminCatalogItemRequest?.minProperties).toBe(1);
+
+    const trackerProps = (schemas.Tracker?.properties ?? {}) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(trackerProps.label?.$ref).toBe('#/components/schemas/NullableTrackerLabel');
+    expect(trackerProps.harvested_at?.$ref).toBe('#/components/schemas/NullableEpochSeconds');
+
+    const pushSubProps = (schemas.PushSubscription?.properties ?? {}) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(pushSubProps.last_success_at?.$ref).toBe('#/components/schemas/NullableEpochSeconds');
+
+    const adminProps = (adminCatalogItem?.properties ?? {}) as Record<
+      string,
+      Record<string, unknown>
+    >;
+    expect(adminProps.updated_by?.$ref).toBe('#/components/schemas/NullableUlid');
   });
 });

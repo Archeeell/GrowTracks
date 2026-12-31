@@ -8,7 +8,8 @@
     "./limits": "./src/limits.ts",
     "./schemas": "./src/schemas.ts",
     "./mocks": "./src/mocks.ts",
-    "./openapi": "./openapi/openapi.json"
+    "./openapi": "./openapi/openapi.json",
+    "./openapi-builder": "./src/openapi.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

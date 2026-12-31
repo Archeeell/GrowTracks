@@ -35,11 +35,13 @@ export const CATALOG_SOURCE_MAX_LENGTH = 64;
 
 // User profile / display bounds (FR-02, NFR-06)
 export const DISPLAY_NAME_MAX_LENGTH = 100;
+export const AVATAR_URL_MAX_LENGTH = 2048;
 
 // Web Push subscription payload bounds (FR-09, S-11)
 export const PUSH_ENDPOINT_MAX_LENGTH = 2048;
 export const PUSH_KEY_MIN_LENGTH = 16;
 export const PUSH_KEY_MAX_LENGTH = 256;
+export const PUSH_KEY_PATTERN = /^[A-Za-z0-9_-]+={0,2}$/;
 
 // Backdating future-clock tolerance in seconds (FR-05 AC3)
 export const PLANTED_AT_FUTURE_TOLERANCE_SECONDS = 60;

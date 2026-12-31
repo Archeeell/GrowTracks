@@ -5,16 +5,28 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (T1.1 round 1 review — **REWORK**).
+- **Last role:** Architect (T1.1 round 1 rework complete — ready for round 2 Tech Lead review).
 - **Branch:** `feat/t1.1-contract-openapi`
-- **Last session summary:** Reviewed **T1.1** (`a402e46bcdfcdce4c62a54bf8c55a89a95fdf916..6c1bc21`, ignoring orchestrator `docs/state.json`-only commits) and wrote `docs/reviews/T1.1-r1.md`. **Verdict: REWORK** (2 Majors, 7 Minors). All 24 endpoints, strict writes, ID-only queue payload, mocks, `CHANGELOG.md`, `pnpm audit`, and `pnpm run check` pass, but generated OpenAPI 3.1 JSON Schema has invalid/unsatisfiable definitions on `AdminCatalogItem` (`allOf` + `additionalProperties: false`) and nullable `$ref`s (`allOf` + `type: [..., "null"]` on `harvested_at`, `last_success_at`, `updated_by`).
+- **Last session summary:** Fixed **all 9 findings** (Majors #1–#2 and Minors #3–#9) from `docs/reviews/T1.1-r1.md` inside `packages/contract/**`, regenerated `packages/contract/openapi/openapi.json` (18 paths, 24 operations, 48 component schemas), updated `CHANGELOG.md`, and verified `pnpm run check` green (Prettier, ESLint, `tsc` across all 5 workspaces, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Ready for Tech Lead round 2 review.
 
 ## Next task
 
-1. **Architect rework** on **T1.1** (`feat/t1.1-contract-openapi`): fix **Majors #1–#2** (required) and ideally **Minors #3–#9** from `docs/reviews/T1.1-r1.md`, regenerate `packages/contract/openapi/openapi.json`, run `pnpm run check`, and request round 2 review.
+1. **Tech Lead round 2 review** on **T1.1** (`feat/t1.1-contract-openapi`): verify fixes for Majors #1–#2 and Minors #3–#9 from `docs/reviews/T1.1-r1.md`.
 2. After T1.1 PASS and merge, proceed to **T1.2** (Architect — FR ↔ endpoints traceability table in `docs/API-CONTRACT.md`).
 
 ## Done since the last gate
+
+- **T1.1 round 1 rework complete — Architect (`feat/t1.1-contract-openapi`, ready for Tech Lead round 2 review):**
+  - **Major #1:** Flattened `AdminCatalogItemSchema` with `z.strictObject({ ...CatalogItemSchema.shape, ... })` so `additionalProperties: false` sits alongside all properties with no `allOf` split.
+  - **Major #2:** Introduced registered `NullableUlidSchema` (`NullableUlid`) and `NullableEpochSecondsSchema` (`NullableEpochSeconds`) instead of calling `.nullable()` on registered schemas, eliminating contradictory `allOf: [{ $ref }, { type: [..., "null"] }]` on `Tracker.harvested_at`, `PushSubscription.last_success_at`, and `AdminCatalogItem.updated_by`.
+  - **Minor #3:** Introduced `NullableTrackerLabelSchema` (`NullableTrackerLabel`) so `TrackerLabelSchema` stays non-nullable while nullable fields reference `NullableTrackerLabel`.
+  - **Minor #4:** Updated `WorldNameInputSchema` OpenAPI `example` to `"MYFARM1"` (matching `^[A-Z0-9]+$`) and clarified in `description` that lowercase and surrounding whitespace are accepted and normalized server-side.
+  - **Minor #5:** Updated PATCH `.refine()` predicates on `UpdateTrackerRequestSchema` and `UpdateAdminCatalogItemRequestSchema` to `Object.values(value).some((v) => v !== undefined)` with `.openapi(..., { minProperties: 1 })`, and added negative tests for `{ label: undefined }` and `{ name: undefined }`.
+  - **Minor #6:** Added `PUSH_KEY_PATTERN = /^[A-Za-z0-9_-]+={0,2}$/` in `limits.ts`, applied it to `PushSubscriptionKeysSchema.p256dh` and `auth`, and added negative tests for invalid characters/padding.
+  - **Minor #7:** Added `AVATAR_URL_MAX_LENGTH = 2048` in `limits.ts` and decoupled `AvatarUrlSchema` from `PUSH_ENDPOINT_MAX_LENGTH`.
+  - **Minor #8:** Removed `openapi.js` from `packages/contract/src/index.ts` and exposed `./openapi-builder` in `packages/contract/package.json` so `apps/web` importing the root barrel never pulls in `@asteasolutions/zod-to-openapi` / `openapi3-ts` / `yaml` (`NFR-05`).
+  - **Minor #9:** Added OpenAPI 3.1 JSON Schema structural test in `packages/contract/src/contract.test.ts` checking for no `allOf` + `additionalProperties: false`, no `allOf` `$ref` + `null` union, `example` values matching `pattern`, flat `AdminCatalogItem`, nullable component refs, and `minProperties: 1` on PATCH schemas.
+  - Regenerated `packages/contract/openapi/openapi.json` (18 paths, 24 operations, 48 component schemas), updated `CHANGELOG.md` under `### Contract`, and verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build).
 
 - **T1.1 round 1 review — Tech Lead REWORK (`docs/reviews/T1.1-r1.md` on `feat/t1.1-contract-openapi`):**
   - **2 Majors:**

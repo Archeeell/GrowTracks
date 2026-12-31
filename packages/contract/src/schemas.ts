@@ -1,6 +1,7 @@
 import { extendZodWithOpenApi } from '@asteasolutions/zod-to-openapi';
 import { z } from 'zod';
 import {
+  AVATAR_URL_MAX_LENGTH,
   CATALOG_NAME_MAX_LENGTH,
   CATALOG_NAME_MIN_LENGTH,
   CATALOG_SEARCH_MAX_LENGTH,
@@ -13,6 +14,7 @@ import {
   PUSH_ENDPOINT_MAX_LENGTH,
   PUSH_KEY_MAX_LENGTH,
   PUSH_KEY_MIN_LENGTH,
+  PUSH_KEY_PATTERN,
   WORLD_NAME_MAX_LENGTH,
   WORLD_NAME_MIN_LENGTH,
   WORLD_NAME_PATTERN,
@@ -30,10 +32,24 @@ export const UlidSchema = z.ulid().openapi('Ulid', {
   example: '01JGMV8K9P2Q4R6S8T0V2W4X6Y',
 });
 
+export const NullableUlidSchema = z.ulid().nullable().openapi('NullableUlid', {
+  description: 'Nullable ULID identifier string.',
+  example: null,
+});
+
 export const EpochSecondsSchema = z.int().min(EPOCH_SECONDS_MIN).openapi('EpochSeconds', {
   description: 'Integer Unix timestamp in seconds (UTC).',
   example: 1766300000,
 });
+
+export const NullableEpochSecondsSchema = z
+  .int()
+  .min(EPOCH_SECONDS_MIN)
+  .nullable()
+  .openapi('NullableEpochSeconds', {
+    description: 'Nullable integer Unix timestamp in seconds (UTC).',
+    example: null,
+  });
 
 export const DurationSecondsSchema = z
   .int()
@@ -86,8 +102,9 @@ export const WorldNameInputSchema = z
     minLength: WORLD_NAME_MIN_LENGTH,
     maxLength: WORLD_NAME_MAX_LENGTH,
     pattern: WORLD_NAME_PATTERN.source,
-    description: 'World name input; trimmed and uppercased before validation (D-021).',
-    example: 'myfarm1',
+    description:
+      'World name input (1-24 ASCII A-Z/0-9). Lowercase and surrounding whitespace are accepted and normalized server-side (D-021).',
+    example: 'MYFARM1',
   });
 
 export const TrackerLabelSchema = z
@@ -96,6 +113,17 @@ export const TrackerLabelSchema = z
   .min(1)
   .max(LABEL_MAX)
   .openapi('TrackerLabel', {
+    description: `User label to distinguish duplicate items in a world (max ${LABEL_MAX} chars, FR-05 AC4).`,
+    example: 'Left side',
+  });
+
+export const NullableTrackerLabelSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(LABEL_MAX)
+  .nullable()
+  .openapi('NullableTrackerLabel', {
     description: `Optional user label to distinguish duplicate items in a world (max ${LABEL_MAX} chars, FR-05 AC4).`,
     example: 'Left side',
   });
@@ -179,7 +207,7 @@ export const LogoutResponseSchema = z
 
 export const AvatarUrlSchema = z
   .url({ protocol: /^https$/ })
-  .max(PUSH_ENDPOINT_MAX_LENGTH)
+  .max(AVATAR_URL_MAX_LENGTH)
   .nullable()
   .openapi('AvatarUrl', {
     description: 'Optional HTTPS avatar URL from the OAuth provider (NFR-06, D-023).',
@@ -259,16 +287,19 @@ export const CatalogListResponseSchema = z
   })
   .openapi('CatalogListResponse');
 
-export const AdminCatalogItemSchema = CatalogItemSchema.extend({
-  is_active: z.boolean(),
-  source: z.string().min(1).max(CATALOG_SOURCE_MAX_LENGTH).openapi({
-    description: 'Attribution key into docs/DATA-SOURCES.md.',
-    example: 'local-itemsdat',
-  }),
-  created_at: EpochSecondsSchema,
-  updated_at: EpochSecondsSchema,
-  updated_by: UlidSchema.nullable(),
-}).openapi('AdminCatalogItem');
+export const AdminCatalogItemSchema = z
+  .strictObject({
+    ...CatalogItemSchema.shape,
+    is_active: z.boolean(),
+    source: z.string().min(1).max(CATALOG_SOURCE_MAX_LENGTH).openapi({
+      description: 'Attribution key into docs/DATA-SOURCES.md.',
+      example: 'local-itemsdat',
+    }),
+    created_at: EpochSecondsSchema,
+    updated_at: EpochSecondsSchema,
+    updated_by: NullableUlidSchema,
+  })
+  .openapi('AdminCatalogItem');
 
 export const AdminCatalogListResponseSchema = z
   .strictObject({
@@ -295,10 +326,10 @@ export const UpdateAdminCatalogItemRequestSchema = z
     source: z.string().trim().min(1).max(CATALOG_SOURCE_MAX_LENGTH).optional(),
     is_active: z.boolean().optional(),
   })
-  .refine((value) => Object.keys(value).length > 0, {
+  .refine((value) => Object.values(value).some((v) => v !== undefined), {
     message: 'At least one field must be provided.',
   })
-  .openapi('UpdateAdminCatalogItemRequest');
+  .openapi('UpdateAdminCatalogItemRequest', { minProperties: 1 });
 
 export const AdminCatalogItemResponseSchema = z
   .strictObject({
@@ -358,12 +389,12 @@ export const TrackerSchema = z
     id: UlidSchema,
     world_id: UlidSchema,
     catalog_item: CatalogItemSummarySchema,
-    label: TrackerLabelSchema.nullable(),
+    label: NullableTrackerLabelSchema,
     planted_at: EpochSecondsSchema,
     duration_seconds: DurationSecondsSchema,
     ready_at: EpochSecondsSchema,
     status: TrackerStatusSchema,
-    harvested_at: EpochSecondsSchema.nullable(),
+    harvested_at: NullableEpochSecondsSchema,
   })
   .openapi('Tracker');
 
@@ -390,7 +421,7 @@ export const TrackerResponseSchema = z
 export const CreateTrackerRequestSchema = z
   .strictObject({
     catalog_item_id: UlidSchema,
-    label: TrackerLabelSchema.nullable().optional(),
+    label: NullableTrackerLabelSchema.optional(),
     duration_seconds: DurationSecondsSchema.optional(),
     planted_at: EpochSecondsSchema.optional(),
   })
@@ -398,14 +429,14 @@ export const CreateTrackerRequestSchema = z
 
 export const UpdateTrackerRequestSchema = z
   .strictObject({
-    label: TrackerLabelSchema.nullable().optional(),
+    label: NullableTrackerLabelSchema.optional(),
     duration_seconds: DurationSecondsSchema.optional(),
     planted_at: EpochSecondsSchema.optional(),
   })
-  .refine((value) => Object.keys(value).length > 0, {
+  .refine((value) => Object.values(value).some((v) => v !== undefined), {
     message: 'At least one field must be provided.',
   })
-  .openapi('UpdateTrackerRequest');
+  .openapi('UpdateTrackerRequest', { minProperties: 1 });
 
 export const DeleteTrackerResponseSchema = z
   .strictObject({
@@ -432,12 +463,22 @@ export const PushPublicKeyResponseSchema = z
   .openapi('PushPublicKeyResponse');
 
 export const PushSubscriptionKeysSchema = z.strictObject({
-  p256dh: z.string().min(PUSH_KEY_MIN_LENGTH).max(PUSH_KEY_MAX_LENGTH).openapi({
-    description: 'Client ECDH P-256 public key (base64url). Never logged (S-11).',
-  }),
-  auth: z.string().min(PUSH_KEY_MIN_LENGTH).max(PUSH_KEY_MAX_LENGTH).openapi({
-    description: 'Client authentication secret (base64url). Never logged (S-11).',
-  }),
+  p256dh: z
+    .string()
+    .min(PUSH_KEY_MIN_LENGTH)
+    .max(PUSH_KEY_MAX_LENGTH)
+    .regex(PUSH_KEY_PATTERN, 'Must be a valid base64url string.')
+    .openapi({
+      description: 'Client ECDH P-256 public key (base64url). Never logged (S-11).',
+    }),
+  auth: z
+    .string()
+    .min(PUSH_KEY_MIN_LENGTH)
+    .max(PUSH_KEY_MAX_LENGTH)
+    .regex(PUSH_KEY_PATTERN, 'Must be a valid base64url string.')
+    .openapi({
+      description: 'Client authentication secret (base64url). Never logged (S-11).',
+    }),
 });
 
 export const CreatePushSubscriptionRequestSchema = z
@@ -457,7 +498,7 @@ export const PushSubscriptionSchema = z
   .strictObject({
     id: UlidSchema,
     created_at: EpochSecondsSchema,
-    last_success_at: EpochSecondsSchema.nullable(),
+    last_success_at: NullableEpochSecondsSchema,
   })
   .openapi('PushSubscription', {
     description:
