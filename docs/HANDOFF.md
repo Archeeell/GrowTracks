@@ -6,22 +6,36 @@ The last agent session updates this file before it ends. The next session, in an
 
 - **Phase:** 0 (Foundation and Spike), in progress.
 - **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.6 round 1 review** (**verdict: PASS**, `docs/reviews/T0.6-r1.md`), fixed Minors **#1–#6**, resolved **M-2** per user approval (repo switched to **`public`**, **Secret Scanning** + **Push Protection** + **Dependabot vulnerability alerts** enabled, `main` branch protection requiring **`Check`** + **`Secret Scan`** with `strict: true`), and merged `docs/t0.6-security-review` into `main` (ready for user to push). Note: stacked branch `fix/ci-e2e-job` (L-2) needs separate review/reconciliation.
+- **Last session summary:** Completed **round 1 review of `fix/ci-e2e-job`** (**verdict: PASS**, `docs/reviews/fix-ci-e2e-job-r1.md`, **0 Blockers, 0 Majors, 3 Minors** non-blocking) and merged it into `main` (alongside previously merged **T0.6** at `c761235` with Minors #1–#6 fixed and **M-2** resolved: repo `public`, Secret Scanning/Push Protection/Dependabot enabled, `main` protected). Reconciled `docs/HANDOFF.md` during the merge commit so both T0.6 and `fix/ci-e2e-job` records are preserved. Ready for user to push `main` and proceed to **T0.7**.
 
 ## Next task
 
-1. **User pushes `main`** to `origin/main` (T0.6 merged locally).
-2. **Review `fix/ci-e2e-job`** (stacked on `8fccb44`, addresses L-2; reconcile `docs/HANDOFF.md` when merging/rebasing).
-3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
+1. **User pushes `main`** to `origin/main` (`fix/ci-e2e-job` merged locally).
+2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
 
-- **T0.6 round 1 review — Tech Lead PASS (`docs/reviews/T0.6-r1.md`, Minors #1–#6 fixed, M-2 resolved, merged into `main`):**
+- **Round 1 review of `fix/ci-e2e-job` — Tech Lead PASS (`docs/reviews/fix-ci-e2e-job-r1.md`, merged into `main`):**
+  - Reviewed `8fccb44..fix/ci-e2e-job` (`407f067`, `7409031`); 6 files changed: `.github/workflows/ci.yml`, `docs/DEVOPS.md`, `docs/HANDOFF.md`, `docs/TESTING.md`, `docs/tasks/phase-2.md`, `docs/tasks/phase-3.md`.
+  - Confirmed only the `e2e` job was removed from `.github/workflows/ci.yml`; `check` (6 steps, incl. `pnpm audit --audit-level=high`), `secret-scan` (2 steps, SHA-pinned Gitleaks), and T0.6 findings M-1, M-2, M-3, L-1, L-3, L-4, L-5 remain untouched.
+  - Verified YAML parses cleanly (`yaml.safe_load`, no tabs, LF endings, trailing newline), zero Playwright deps/`test:e2e` scripts in all 6 `package.json` files, and `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 4/4, build).
+  - Verified no leftover active `pull_request.files` trigger or conflicting Phase 2 Playwright E2E expectations; all doc edits match `docs/ROADMAP.md`, `docs/DECISIONS.md` (`D-016`), `docs/tasks/phase-4.md` (`T4.6`), and `tests/e2e/README.md`; `T0.7` remains the next task; Phase 3 `T3.8` restore tracking is clear.
+  - Logged **3 non-blocking Minors** (wording drift at `docs/HANDOFF.md`, `[phase-exit]`/`packages/**`/`tests/e2e/**` trigger note for `docs/DEVOPS.md:32`, and expected `docs/HANDOFF.md` merge conflict against `main` at `c761235` — reconciled here).
+- **DevOps CI cleanup (`fix/ci-e2e-job`, Tech Lead PASS — `docs/reviews/fix-ci-e2e-job-r1.md`, merged into `main`):**
+  - Removed only the `e2e` job from `.github/workflows/ci.yml` (T0.6 **L-2**): verified `github.event.pull_request.files.*.filename` condition is invalid on standard `pull_request` payloads, no `test:e2e` script exists in any `package.json`, and no Playwright dependency is installed.
+  - **Must return:** restore the `e2e` CI job in **Phase 3 (`T3.8`)** when Playwright E2E tests and `test:e2e` are added, using a valid trigger (`paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`) instead of `github.event.pull_request.files`.
+  - **Doc conflicts resolved (explicitly requested by the person):**
+    - `docs/DEVOPS.md:32`: updated CI summary to state Playwright E2E is deferred until Phase 3 (`T3.8`) and must be re-added with a valid trigger.
+    - `docs/tasks/phase-2.md:17` (`T2.9`): scoped to acceptance, contract, and integration tests covering API flows for journeys 1, 2, 4 (matching `docs/ROADMAP.md:20`), noting Playwright E2E starts in Phase 3 `T3.8`.
+    - `docs/tasks/phase-3.md:16` (`T3.8`): clarified Playwright E2E starts here with DevOps re-adding the CI `e2e` job and journeys passing in CI.
+    - `docs/TESTING.md:20`: noted Playwright E2E starts from Phase 3 `T3.8` onward (journeys 1, 2, 4 in Phase 3; 3 and 5 in Phase 4).
+  - Kept `T0.7` as the next task. Other T0.6 CI findings (**M-1**, **L-1**, **L-3**, **L-4**) were intentionally left untouched.
+- **T0.6 round 1 review — Tech Lead PASS (`docs/reviews/T0.6-r1.md`, Minors #1–#6 fixed, M-2 resolved, merged into `main` at `c761235`):**
   - Verified completion criterion (*"Findings recorded; no open Critical/High"*): **0 Critical, 0 High, 3 Medium (M-2 resolved), 5 Low**; Headers implementation plan added to `docs/SECURITY.md`.
   - **M-2 resolved (2026-12-31):** GitHub repo `Archeeell/GrowTracks` switched to **`public`** (per `D-011`); **Secret Scanning**, **Push Protection**, and **Dependabot vulnerability alerts** enabled; `main` branch protection enabled requiring **`Check`** + **`Secret Scan`** (`strict: true`, `allow_force_pushes: false`, `allow_deletions: false`, `enforce_admins: false`).
   - **Minors #1–#6 fixed/documented:** `L-4` → `L-3` cross-ref in S-12, `API-CONTRACT.md:7-8` citation, `--log-opts=-1` wording, `ci.yml:55-58` SARIF default upload clarification, `img-src` aligned to `SECURITY.md:47`, and `docs/SECURITY.md` Phase 2/3 verification note (`_headers` scope, `form-action 'self'`, `style-src 'self'`).
-  - Minor #7 carried over: `fix/ci-e2e-job` (L-2) requires separate Tech Lead review and `HANDOFF.md` reconciliation.
-- **T0.6 complete (Tech Lead PASS — `docs/reviews/T0.6-r1.md`, awaiting merge approval) on branch `docs/t0.6-security-review`:**
+  - Minor #7 resolved via `fix/ci-e2e-job` review (`docs/reviews/fix-ci-e2e-job-r1.md`) and merge into `main`.
+- **T0.6 complete (Tech Lead PASS — `docs/reviews/T0.6-r1.md`, merged into `main` at `c761235`):**
   - Wrote full Phase 0 security review in `docs/reviews/T0.6-security.md` covering `SECURITY.md` S-01 to S-15, dependency audit, Gitleaks CI logs, git history scan, GitHub repo posture, `spikes/push/`, and abuse case schedule (**0 Critical, 0 High, 3 Medium, 5 Low**).
   - Direct evidence verified: `pnpm audit` (root, all severities) and `pnpm --dir spikes/push audit --audit-level=high` both returned **No known vulnerabilities found**; CI run `52777002156` logs show Gitleaks `v8.16.1` passed (`--redact` enabled, `no leaks found`); git history regex scan found zero leaked credentials, keys, tokens, or subscriptions.
   - Added **Headers implementation plan (S-08)** to `docs/SECURITY.md` (API Hono middleware headers + `apps/web/public/_headers` strict CSP, COOP, HSTS, `/sw.js` `no-cache`, no CORS).
@@ -94,12 +108,13 @@ None.
 
 - **T0.6 Security review follow-ups (no Critical/High; full table in `docs/reviews/T0.6-security.md`):**
   - **Review request (Tech Lead):** Branch `docs/t0.6-security-review`; inspect `docs/reviews/T0.6-security.md`, `docs/SECURITY.md` (new `Headers implementation plan`), and `docs/HANDOFF.md`.
-  - **DevOps (Phase 1):** Address **M-1** (upgrade SHA-pinned `gitleaks-action` from `v8.16.1` to v8.2x+ and add `.gitleaks.toml` covering JWK `"d"` private keys / tokens + one-time full-history scan), **L-1** (Node 24 action bumps, `persist-credentials: false`, `concurrency` group), **L-2** (replace fragile `pull_request.files` E2E trigger before Phase 3), **L-3** (optional weekly `pnpm audit` schedule), **L-4** (SARIF artifact retention).
+  - **DevOps (Phase 1):** Address **M-1** (upgrade SHA-pinned `gitleaks-action` from `v8.16.1` to v8.2x+ and add `.gitleaks.toml` covering JWK `"d"` private keys / tokens + one-time full-history scan), **L-1** (Node 24 action bumps, `persist-credentials: false`, `concurrency` group), **L-3** (optional weekly `pnpm audit` schedule), **L-4** (SARIF artifact retention).
+  - **DevOps (Phase 3 `T3.8`):** Re-add the `e2e` job in `.github/workflows/ci.yml` once Playwright and `test:e2e` exist, fixing **L-2** with a valid trigger (`paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`).
   - **Human + DevOps (Phase 0/1 gate):** ~~Confirm **M-2**~~ **Resolved (2026-12-31):** Repo switched to **`public`** (D-011), **Secret Scanning**, **Push Protection**, and **Dependabot vulnerability alerts** enabled, and `main` branch protection enabled requiring `Check` + `Secret Scan` (`strict: true`, no force-push, no deletions).
   - **Backend / Frontend (Phase 2–4):** Implement **M-3** (`docs/SECURITY.md` Headers implementation plan), enforce `__Host-` cookie prefix (S-02), and add **L-5** SSRF check (block localhost/private/link-local IPs even over `https:`) + field-allowlisted structured logging (`observability.enabled: true`).
 - **T0.3 CI details:**
   - GitHub Actions pinned versions: `checkout@v4.2.2` (SHA: `11bd71901bbe5b1630ceea73d27597364c9af683`), `pnpm/action-setup@v4.0.0` (SHA: `fe02b34f77f8bc703788d5817da081398fad5dd2`), `setup-node@v4.1.0` (SHA: `39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), `gitleaks-action@v2.3.6` (SHA: `44c470ffc35caa8b1eb3e8012ca53c2f9bea4eb5`).
-  - E2E job condition uses `contains(github.event.pull_request.files.*.filename, 'apps/')` — may need refinement when E2E tests exist.
+  - E2E job removed on `fix/ci-e2e-job` (was using invalid `github.event.pull_request.files.*.filename` with no Playwright / `test:e2e` script); re-add in Phase 3 (`T3.8`) using a valid trigger (`paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`).
   - CI uses `pnpm/action-setup` without explicit version (reads from `packageManager` field per pnpm docs).
   - `pnpm audit` currently passes with no vulnerabilities; threshold set to `--audit-level=high` per DEVOPS.md.
 - **T0.5 notes & follow-ups:**
