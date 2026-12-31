@@ -5,17 +5,24 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Security.
-- **Last session summary:** Completed **T0.6 (Security review of scaffold, CI, secret scanning, audit, and headers plan)** on branch `docs/t0.6-security-review`. Verdict: **PASS with findings** (**0 Critical, 0 High**, 3 Medium, 5 Low) recorded in `docs/reviews/T0.6-security.md`. Added concrete **Headers implementation plan (S-08)** to `docs/SECURITY.md`. Read `pnpm audit` (root + `spikes/push` — 0 vulnerabilities), inspected live GitHub Actions run `52777002156` (Check + Gitleaks logs), scanned git history for leaked secrets (clean), and checked GitHub repo settings (`visibility: private`, no branch protection on `main`). `pnpm run check` green. Ready for **Tech Lead review of T0.6** and **T0.7 (Phase 0 exit review)**.
+- **Last role:** Tech Lead.
+- **Last session summary:** Completed **T0.6 round 1 review** (**verdict: PASS**, `docs/reviews/T0.6-r1.md`) on branch `docs/t0.6-security-review` (commit `8fccb44`, diff vs `main` at `2065536`). Independently re-verified role/ownership boundaries, `pnpm audit` (root & `spikes/push` — 0 vulns), CI run `52777002156` & `52765194485` logs, GitHub repo posture (`visibility: private`, `security_and_analysis: null`, no branch protection on `main`), exact citations, severity ratings, `SECURITY.md` Headers implementation plan (S-08), and `pnpm run check` (green). **0 Blockers, 0 Majors, 7 Minors** (non-blocking). Not merged yet pending user approval. Note: stacked branch `fix/ci-e2e-job` (L-2) needs separate review/reconciliation.
 
 ## Next task
 
-1. **Tech Lead review of T0.6** (`docs/t0.6-security-review`) & merge to `main`.
-2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
+1. **User approval to merge `docs/t0.6-security-review`** into `main` (Tech Lead verdict: **PASS**).
+2. **Review `fix/ci-e2e-job`** (stacked on `docs/t0.6-security-review`, addresses L-2; reconcile `docs/HANDOFF.md` when merging/rebasing).
+3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary (include **M-2** repo visibility/branch protection decision for the person).
 
 ## Done since the last gate
 
-- **T0.6 complete (awaiting Tech Lead review) on branch `docs/t0.6-security-review`:**
+- **T0.6 round 1 review — Tech Lead PASS (`docs/reviews/T0.6-r1.md`, on branch `docs/t0.6-security-review`, awaiting user approval to merge):**
+  - Verified completion criterion (*"Findings recorded; no open Critical/High"*): **0 Critical, 0 High, 3 Medium, 5 Low**; Headers implementation plan added to `docs/SECURITY.md`.
+  - Verified strict role boundaries (`git diff --stat main..8fccb44`: only `docs/HANDOFF.md`, `docs/SECURITY.md`, `docs/reviews/T0.6-security.md`).
+  - Re-verified evidence directly: `pnpm audit` (root all severities & `spikes/push --audit-level=high` = 0 vulns), CI run `52777002156` (`gitleaks v8.16.1`, `--redact`, delta scan, no `.gitleaks.toml`, Node 20 deprecation warnings, E2E skipped) & `52765194485` (`--log-opts=-1`), GitHub repo (`private`, `security_and_analysis: null`, `main` unprotected), and `pnpm run check` (green: Prettier, ESLint, `tsc`, Vitest 4/4, build).
+  - Verified `docs/SECURITY.md` Headers implementation plan (S-08) is technically sound (API Hono middleware vs `apps/web/public/_headers`, strict `script-src 'self'`, no CORS, `COOP: same-origin` compatible with full-page OAuth redirects, `/sw.js` `no-cache`, HSTS prod-only).
+  - Logged **7 non-blocking Minors** (cross-ref typo `L-4` → `L-3` in S-12, `API-CONTRACT.md:7-8` citation, `--log-opts=-1` wording, `ci.yml:55` SARIF default behavior note, `img-src` drift where `SECURITY.md:47` is authoritative, Phase 2/3 watch items for `form-action 'self'` & `style-src 'self'`, and note that `fix/ci-e2e-job` is separate/unreviewed).
+- **T0.6 complete (Tech Lead PASS — `docs/reviews/T0.6-r1.md`, awaiting merge approval) on branch `docs/t0.6-security-review`:**
   - Wrote full Phase 0 security review in `docs/reviews/T0.6-security.md` covering `SECURITY.md` S-01 to S-15, dependency audit, Gitleaks CI logs, git history scan, GitHub repo posture, `spikes/push/`, and abuse case schedule (**0 Critical, 0 High, 3 Medium, 5 Low**).
   - Direct evidence verified: `pnpm audit` (root, all severities) and `pnpm --dir spikes/push audit --audit-level=high` both returned **No known vulnerabilities found**; CI run `52777002156` logs show Gitleaks `v8.16.1` passed (`--redact` enabled, `no leaks found`); git history regex scan found zero leaked credentials, keys, tokens, or subscriptions.
   - Added **Headers implementation plan (S-08)** to `docs/SECURITY.md` (API Hono middleware headers + `apps/web/public/_headers` strict CSP, COOP, HSTS, `/sw.js` `no-cache`, no CORS).
