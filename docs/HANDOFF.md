@@ -5,16 +5,23 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Architect (T1.1 — Zod schemas, `limits.ts`, OpenAPI 3.1, and schema-derived mocks).
+- **Last role:** Tech Lead (T1.1 round 1 review — **REWORK**).
 - **Branch:** `feat/t1.1-contract-openapi`
-- **Last session summary:** Completed **T1.1** in `packages/contract`: added `@asteasolutions/zod-to-openapi@9.3.0` (exact pin per D-026), extended `limits.ts` with catalog/profile/push/epoch bounds, created `schemas.ts` covering all 24 planned `/api/v1` endpoints + error envelope + internal ID-only `NotificationQueueMessage`, added `openapi.ts` + `generate-openapi.ts` to produce `packages/contract/openapi/openapi.json` (OpenAPI 3.1.0, 18 paths, 24 ops, 46 schemas), added schema-validated deterministic fixtures in `mocks.ts`, added contract unit tests in `contract.test.ts`, and logged the contract change in `CHANGELOG.md`. `pnpm run check` passes cleanly (format, lint, typecheck, 12/12 tests, build/OpenAPI generation).
+- **Last session summary:** Reviewed **T1.1** (`a402e46bcdfcdce4c62a54bf8c55a89a95fdf916..6c1bc21`, ignoring orchestrator `docs/state.json`-only commits) and wrote `docs/reviews/T1.1-r1.md`. **Verdict: REWORK** (2 Majors, 7 Minors). All 24 endpoints, strict writes, ID-only queue payload, mocks, `CHANGELOG.md`, `pnpm audit`, and `pnpm run check` pass, but generated OpenAPI 3.1 JSON Schema has invalid/unsatisfiable definitions on `AdminCatalogItem` (`allOf` + `additionalProperties: false`) and nullable `$ref`s (`allOf` + `type: [..., "null"]` on `harvested_at`, `last_success_at`, `updated_by`).
 
 ## Next task
 
-1. **Tech Lead review** of **T1.1** on branch `feat/t1.1-contract-openapi`.
+1. **Architect rework** on **T1.1** (`feat/t1.1-contract-openapi`): fix **Majors #1–#2** (required) and ideally **Minors #3–#9** from `docs/reviews/T1.1-r1.md`, regenerate `packages/contract/openapi/openapi.json`, run `pnpm run check`, and request round 2 review.
 2. After T1.1 PASS and merge, proceed to **T1.2** (Architect — FR ↔ endpoints traceability table in `docs/API-CONTRACT.md`).
 
 ## Done since the last gate
+
+- **T1.1 round 1 review — Tech Lead REWORK (`docs/reviews/T1.1-r1.md` on `feat/t1.1-contract-openapi`):**
+  - **2 Majors:**
+    - **#1** `AdminCatalogItem` emits `allOf` with `additionalProperties: false` on the extension subschema (`packages/contract/openapi/openapi.json:615-654`), rejecting `CatalogItem` properties under JSON Schema 2020-12 / OpenAPI 3.1.0.
+    - **#2** `.nullable()` on registered schemas (`UlidSchema.nullable()`, `EpochSecondsSchema.nullable()`) emits contradictory `allOf: [{ $ref }, { type: [..., "null"] }]` on `Tracker.harvested_at`, `PushSubscription.last_success_at`, and `AdminCatalogItem.updated_by` (`packages/contract/openapi/openapi.json:383-392,540-549,639-648`), rejecting `null`.
+  - **7 Minors (#3–#9):** `TrackerLabel` component mutated to nullable while Zod export is non-nullable; `WorldNameInputSchema` example `"myfarm1"` violates `pattern: "^[A-Z0-9]+$"`; PATCH `.refine()` accepts `{ label: undefined }` and omits `minProperties: 1` in OpenAPI; `PushSubscriptionKeysSchema` lacks base64url pattern; `AvatarUrlSchema` reuses `PUSH_ENDPOINT_MAX_LENGTH`; `index.ts` barrel re-exports `openapi.js` (~1.1 MB unpacked deps, NFR-05 risk for `apps/web`); `contract.test.ts` lacks OpenAPI JSON Schema structural guards.
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 12/12 tests, `generate:openapi` build) and `pnpm audit --audit-level=high` clean (`@asteasolutions/zod-to-openapi@9.3.0`, `openapi3-ts@4.7.0`, `yaml@2.9.1`).
 
 - **T1.1 complete — Architect (`feat/t1.1-contract-openapi`, ready for Tech Lead review):**
   - Added `@asteasolutions/zod-to-openapi@9.3.0` (exact pin, MIT, Zod v4 compatible, D-026) to `packages/contract`.
