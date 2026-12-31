@@ -4,7 +4,10 @@
     "servers": {
       "playwright": {
         "type": "local",
-        "command": ["cmd", "/c", "npx", "-y", "@playwright/mcp@latest"]
+        "command": ["npx", "-y", "@playwright/mcp@latest"],
+        "env": {
+          "DO_NOT_TRACK": "1"
+        }
       },
       "context7": {
         "type": "remote",
