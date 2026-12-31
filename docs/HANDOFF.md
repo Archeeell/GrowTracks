@@ -5,15 +5,22 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.5 round 2 review** (**verdict: PASS**, `docs/reviews/T0.5-r2.md`) and merged `docs/t0.5-architecture-limits` into `main` (`c22aed7`). **Major #1** (`CHANGELOG.md` `### Contract` entry) and **Minors #2, #3, #5, #6, #7** are all resolved; **Minor #4** cross-doc carry-overs (`docs/DATABASE.md`, `docs/DEVOPS.md:56`) remain cleanly tracked for Database/DevOps. Zero Blockers, zero Majors, zero regressions; `pnpm run check` green. Ready for **T0.6 (Security)**.
+- **Last role:** Security.
+- **Last session summary:** Completed **T0.6 (Security review of scaffold, CI, secret scanning, audit, and headers plan)** on branch `docs/t0.6-security-review`. Verdict: **PASS with findings** (**0 Critical, 0 High**, 3 Medium, 5 Low) recorded in `docs/reviews/T0.6-security.md`. Added concrete **Headers implementation plan (S-08)** to `docs/SECURITY.md`. Read `pnpm audit` (root + `spikes/push` — 0 vulnerabilities), inspected live GitHub Actions run `52777002156` (Check + Gitleaks logs), scanned git history for leaked secrets (clean), and checked GitHub repo settings (`visibility: private`, no branch protection on `main`). `pnpm run check` green. Ready for **Tech Lead review of T0.6** and **T0.7 (Phase 0 exit review)**.
 
 ## Next task
 
-1. **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
+1. **Tech Lead review of T0.6** (`docs/t0.6-security-review`) & merge to `main`.
 2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
+
+- **T0.6 complete (awaiting Tech Lead review) on branch `docs/t0.6-security-review`:**
+  - Wrote full Phase 0 security review in `docs/reviews/T0.6-security.md` covering `SECURITY.md` S-01 to S-15, dependency audit, Gitleaks CI logs, git history scan, GitHub repo posture, `spikes/push/`, and abuse case schedule (**0 Critical, 0 High, 3 Medium, 5 Low**).
+  - Direct evidence verified: `pnpm audit` (root, all severities) and `pnpm --dir spikes/push audit --audit-level=high` both returned **No known vulnerabilities found**; CI run `52777002156` logs show Gitleaks `v8.16.1` passed (`--redact` enabled, `no leaks found`); git history regex scan found zero leaked credentials, keys, tokens, or subscriptions.
+  - Added **Headers implementation plan (S-08)** to `docs/SECURITY.md` (API Hono middleware headers + `apps/web/public/_headers` strict CSP, COOP, HSTS, `/sw.js` `no-cache`, no CORS).
+  - Findings to carry forward: **M-1** upgrade `gitleaks-action` (currently `v8.16.1`, no `.gitleaks.toml`), **M-2** `main` has no branch protection & GitHub repo is `private` with `security_and_analysis: null` (confirm D-011 public repo intent with the person), **M-3** wire Headers plan into `apps/api` (Phase 2) and `apps/web` (Phase 3); **L-1** Node 20 action deprecations & `persist-credentials: false`, **L-2** fragile E2E `files` trigger, **L-3** scheduled audit / `spikes/push` exclusion, **L-4** SARIF artifact retention, **L-5** SSRF private/loopback IP check on `https:` push endpoints & observability log allowlist (plus `__Host-` cookie reminder for S-02 in Phase 2).
+  - `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 4/4, build).
 
 - **T0.5 complete — Tech Lead PASS (round 2: `docs/reviews/T0.5-r2.md`, merged to `main` at `c22aed7`):**
   - Verified Major #1 resolved (`CHANGELOG.md:18-24` `### Contract` entry covers all T0.5 `limits.ts` changes per `docs/API-CONTRACT.md:13` and `D-013`).
@@ -79,6 +86,12 @@ None.
 
 ## Notes for the next session
 
+- **T0.6 Security review follow-ups (no Critical/High; full table in `docs/reviews/T0.6-security.md`):**
+  - **Review request (Tech Lead):** Branch `docs/t0.6-security-review`; inspect `docs/reviews/T0.6-security.md`, `docs/SECURITY.md` (new `Headers implementation plan`), and `docs/HANDOFF.md`.
+  - **DevOps (Phase 1):** Address **M-1** (upgrade SHA-pinned `gitleaks-action` from `v8.16.1` to v8.2x+ and add `.gitleaks.toml` covering JWK `"d"` private keys / tokens + one-time full-history scan), **L-1** (Node 24 action bumps, `persist-credentials: false`, `concurrency` group), **L-2** (replace fragile `pull_request.files` E2E trigger before Phase 3), **L-3** (optional weekly `pnpm audit` schedule), **L-4** (SARIF artifact retention).
+  - **Human + DevOps (Phase 0/1 gate):** Confirm **M-2** — GitHub repo is currently `visibility: private` (vs D-011 public repo) with `security_and_analysis: null` and no branch protection on `main`. Enable Secret Scanning/Push Protection, Dependabot alerts, and branch protection requiring `Check` + `Secret Scan`.
+  - **Backend / Frontend (Phase 2–4):** Implement **M-3** (`docs/SECURITY.md` Headers implementation plan), enforce `__Host-` cookie prefix (S-02), and add **L-5** SSRF check (block localhost/private/link-local IPs even over `https:`) + field-allowlisted structured logging (`observability.enabled: true`).
+  - **Wait for Tech Lead PASS** before merging `docs/t0.6-security-review` into `main`.
 - **T0.3 CI details:**
   - GitHub Actions pinned versions: `checkout@v4.2.2` (SHA: `11bd71901bbe5b1630ceea73d27597364c9af683`), `pnpm/action-setup@v4.0.0` (SHA: `fe02b34f77f8bc703788d5817da081398fad5dd2`), `setup-node@v4.1.0` (SHA: `39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), `gitleaks-action@v2.3.6` (SHA: `44c470ffc35caa8b1eb3e8012ca53c2f9bea4eb5`).
   - E2E job condition uses `contains(github.event.pull_request.files.*.filename, 'apps/')` — may need refinement when E2E tests exist.
