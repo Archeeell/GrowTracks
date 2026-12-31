@@ -5,15 +5,21 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (**T1.5** round 1 review **REWORK** — 1 Blocker).
+- **Last role:** Database (**T1.5** rework complete, ready for Tech Lead round 2 review).
 - **Branch:** `feat/t1.5-catalog-seed`
-- **Last session summary:** Completed Tech Lead round 1 review of **T1.5** (`docs/reviews/T1.5-r1.md`) against base commit `2e19afcf..d6da976` on branch `feat/t1.5-catalog-seed`. Verdict: **REWORK** (1 Blocker, 5 Minors). **Blocker #1**: Database role edited `docs/state.json` (commits `78e97c8`, `35f351f`), which is owned exclusively by the orchestrator per AGENTS.md. Required change: revert state.json to base commit state, remove those commits from branch history. Implementation work (seed pipeline, catalog import tool, tests, docs) is solid and meets completion criterion ("seed twice, second run changes nothing" verified). All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
+- **Last session summary:** Completed **T1.5** rework on branch `feat/t1.5-catalog-seed` (commit `5280b09`). Fixed **Blocker #1** from round 1 review: reverted `docs/state.json` to base commit state (orchestrator-only file per AGENTS.md). Implementation work unchanged (seed pipeline, catalog import tool, seed data, tests, docs remain solid). Completion criterion still met: "Seed twice, second run changes nothing" (first run: 4 items inserted; second run: 4 items total, 0 inserted via `INSERT OR IGNORE`). All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
 
 ## Next task
 
-**Database** rework of **T1.5** on branch `feat/t1.5-catalog-seed`: revert `docs/state.json` changes (remove commits `78e97c8`, `35f351f`), then request Tech Lead round 2 review.
+**Tech Lead** round 2 review of **T1.5** on branch `feat/t1.5-catalog-seed`: verify Blocker #1 fixed (state.json reverted to base commit `2e19afcf`).
 
 ## Done since the last gate
+
+- **T1.5 rework complete — Database (`feat/t1.5-catalog-seed`, commit `5280b09`, ready for Tech Lead round 2 review):**
+  - Fixed **Blocker #1** from round 1 review: reverted `docs/state.json` to base commit `2e19afcf` state. File now matches orchestrator-only ownership per AGENTS.md.
+  - Implementation work unchanged (seed pipeline, catalog import tool, seed data, 13 validation tests, documentation all remain from commit `d6da976`).
+  - Completion criterion still met: "Seed twice, second run changes nothing" (verified in round 1: first run 4 items inserted, second run 0 inserted via `INSERT OR IGNORE`).
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
 
 - **T1.5 round 1 review — Tech Lead REWORK (`docs/reviews/T1.5-r1.md` on `feat/t1.5-catalog-seed`):**
   - Reviewed Database implementation against base commit `2e19afcf..d6da976` (10 files changed: seed pipeline, catalog import tool, seed data, tests, docs, pnpm-lock.yaml).
