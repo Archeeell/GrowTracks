@@ -5,16 +5,26 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (**T1.4** round 1 review **PASS** — ready to merge).
-- **Branch:** `docs/t1.4-data-sources`
-- **Last session summary:** Completed Tech Lead round 1 review of **T1.4** (`docs/reviews/T1.4-r1.md`) against `9c84b1b60be82511e0e6b3dea9265c69a8bb75d0..HEAD` on branch `docs/t1.4-data-sources`. Verified task completion criterion met: `local-itemsdat` and `wiki` both marked **Cleared** with licensing justification and bilingual attribution text; `community-db` marked optional validation source only. Fan-made disclaimer and credits text provided in EN/ID for About page (FR-14 AC1). Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 3/3 files & 24/24 tests, build). Verdict: **PASS** (0 Blockers, 0 Majors, 3 non-blocking Minors on documentation presentation).
+- **Last role:** Database (**T1.5** complete — ready for Tech Lead review).
+- **Branch:** `feat/t1.5-catalog-seed`
+- **Last session summary:** Completed **T1.5** (Database — catalog import tool and seed pipeline) on branch `feat/t1.5-catalog-seed` (commit `d6da976`). Implemented idempotent seed pipeline using `INSERT OR IGNORE` via wrangler d1 execute, catalog-import tool (JSON format placeholder until person confirms items.dat binary format per O-003), stub providers file, and seed validation tests. Verified completion criterion: seeded twice (4 items both runs), second run changed nothing. All checks green: Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build.
 
 ## Next task
 
-1. **Merge** `docs/t1.4-data-sources` into `main` (orchestrator/human step; subagent does not merge or push).
-2. After T1.4 merges, proceed to **T1.5** (Database — catalog import tool and seed pipeline).
+**Tech Lead** review of **T1.5** on branch `feat/t1.5-catalog-seed` (commit `d6da976`).
 
 ## Done since the last gate
+
+- **T1.5 complete — Database (`feat/t1.5-catalog-seed`, commit `d6da976`, ready for Tech Lead review):**
+  - Implemented **catalog import tool** (`tools/catalog-import/src/index.ts`) for extracting farmables from items.dat. Currently accepts JSON format placeholder (`[{"id": 1, "name": "Dirt Seed", "growTime": 31}, ...]`) until person confirms binary format details (O-003). Validates duration bounds (31-31536000 s per D-022), name length (1-80 chars), filters non-farmable items, sorts alphabetically, and tags all entries with `source: "local-itemsdat"` (cleared per DATA-SOURCES.md).
+  - Created **idempotent seed pipeline** (`packages/db/src/seed.ts`) using `INSERT OR IGNORE` via `wrangler d1 execute` for Windows compatibility. Loads `catalog.farmables.json` and `catalog.providers.json`, wraps inserts in a transaction, executes via temp SQL file. Added `seed:local` script to `packages/db/package.json`.
+  - Added **stub providers file** (`packages/db/seed/catalog.providers.json`) with Science Station (43200 s, 12 hours, `source: "wiki"`).
+  - Generated **demo seed data** (`packages/db/seed/catalog.farmables.json`) with 3 farmables (Dirt Seed 31s, Cave Background 61s, Lava Background 91s) for testing.
+  - Added **seed validation tests** (`packages/db/src/seed.test.ts`, 13 tests) verifying kind, name length, duration bounds, source keys, (kind, name) uniqueness per file and cross-file, and cleared sources only.
+  - Added **documentation** (`tools/catalog-import/README.md`) covering usage, format, validation, and production notes for binary parser.
+  - Added `tsx@4.19.2` dev dependency (MIT) for TypeScript execution with `--import` flag (Node 20+).
+  - **Completion criterion met:** Seeded twice via `pnpm --filter @growtracks/db run seed:local` (first run: 4 items inserted; second run: 4 items total, 0 inserted, confirming idempotency via `INSERT OR IGNORE`).
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests including new seed tests, build).
 
 - **T1.4 round 1 review — Tech Lead PASS (`docs/reviews/T1.4-r1.md` on `docs/t1.4-data-sources`):**
   - Verified task completion criterion met: `local-itemsdat` and `wiki` both marked **Cleared** with detailed licensing justification (Ubisoft FAQ 977 for item data, Fandom CC-BY-SA for factual information) and bilingual attribution text; `community-db` marked as optional validation source only.
