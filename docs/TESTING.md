@@ -17,7 +17,7 @@ Owner: QA role. Decision: D-016 ("standard" level).
 | Unit | Vitest | Domain logic: `ready_at`, harvest and replant transitions, quotas, countdown formatting, name normalization |
 | Integration | Vitest against local D1 (Wrangler) | Every endpoint: auth, scoping, errors, constraints, cron tick, outbox |
 | Contract | Vitest | Each response validates against its Zod schema |
-| E2E | Playwright | The five journeys below |
+| E2E | Playwright | The five journeys below (added from Phase 3 `T3.8` onward; journeys 1, 2, 4 in Phase 3, journeys 3 and 5 in Phase 4) |
 
 **Coverage:** ≥ 80% lines on domain and service code. There is no global target.
 

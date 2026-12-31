@@ -29,7 +29,7 @@ With staging enabled for limited testing (~1-2k requests/day, ~50k reads, ~5k wr
 
 ## CI (GitHub Actions, public repo)
 
-On every PR: install (frozen lockfile) → lint → typecheck → unit and integration tests → build → `pnpm audit` (fail on High) → secret scan. E2E runs on PRs touching `apps/` and always at phase exits.
+On every PR: install (frozen lockfile) → lint → typecheck → unit and integration tests → build → `pnpm audit` (fail on High) → secret scan. Playwright E2E is deferred until Phase 3 (`T3.8`, `tests/e2e/`); when added, re-add the `e2e` job using a valid trigger (e.g. `paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`) to run on PRs touching `apps/` and always at phase exits.
 Deploy: manual approval from a tagged release; migrations apply before the Worker deploys.
 
 ## Secrets
