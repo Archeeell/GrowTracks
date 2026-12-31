@@ -4,18 +4,28 @@ The last agent session updates this file before it ends. The next session, in an
 
 ## Current state
 
-- **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Orchestrator setup + Tech Lead.
-- **Orchestration:** Level 1 orchestrator is configured on branch `chore/level1-orchestrator` (Claude Code and OpenCode). `docs/state.json` points at **T0.7 (tech-lead, gate)** with stage `ready`.
-- **Last session summary:** Added the Level 1 orchestrator role, state cursor, role wrappers, and `/next-task` commands for Claude Code and OpenCode. Earlier: completed **round 1 review of `fix/ci-e2e-job`** (**verdict: PASS**, `docs/reviews/fix-ci-e2e-job-r1.md`, **0 Blockers, 0 Majors, 3 Minors** non-blocking) and merged it into `main` (alongside previously merged **T0.6** at `c761235` with Minors #1-#6 fixed and **M-2** resolved: repo `public`, Secret Scanning/Push Protection/Dependabot enabled, `main` protected).
+- **Phase:** 0 (Foundation and Spike), **COMPLETE** ✅ (awaiting human gate approval).
+- **Last role:** Tech Lead (T0.7 — Phase 0 exit gate review).
+- **Branch:** `docs/t0.7-phase0-exit`
+- **Last session summary:** Completed **T0.7 Phase 0 exit gate review**. Verified all 9 exit criteria against evidence: CI green (run #52910902166), Spike 0 verdict recorded (PASS via Queue), O-001/O-002/O-004/O-005/O-007/O-008 all closed as D-021/D-022/D-025/D-024/D-026/D-023, free-tier table re-verified 2026-12-30. **Gate verdict: PASS** (`docs/reviews/T0.7-gate.md`). Updated `docs/ROADMAP.md` Phase 0 status to Complete.
 
 ## Next task
 
-1. **User merges** `chore/level1-orchestrator` (or runs `/next-task` from it) and pushes `main` to `origin/main`.
-2. **T0.7 (Tech Lead)** - Phase 0 exit review and gate summary, run through the Level 1 orchestrator (`/next-task`). It stops at the Phase 0 human gate.
+**Human gate approval required.** Phase 0 is complete pending your approval:
+
+1. **Review the gate summary** in `docs/reviews/T0.7-gate.md` (Indonesian summary included)
+2. **Merge** `docs/t0.7-phase0-exit` into `main` and push to `origin/main`
+3. **Approve Phase 0 gate** to proceed to Phase 1, or send it back for rework
+4. After approval: Begin **Phase 1 (Contract, data, catalog)** starting with **T1.1 (PM)** — resolve remaining data source questions or start contract definition
 
 ## Done since the last gate
 
+- **T0.7 complete — Phase 0 Exit Gate Review — Tech Lead PASS (`docs/reviews/T0.7-gate.md` on branch `docs/t0.7-phase0-exit`):**
+  - Verified all 9 Phase 0 exit criteria from `docs/ROADMAP.md:18` against concrete evidence.
+  - **All criteria met:** CI green (run #52910902166, 2026-12-31), Spike 0 verdict recorded with measurements (PASS via Queue consumer, `docs/spikes/spike-0-push.md`), O-001/O-002/O-004/O-005/O-007/O-008 all resolved as D-021/D-022/D-025/D-024/D-026/D-023, free-tier table re-verified 2026-12-30 with Cloudflare docs dateModified stamps.
+  - Updated `docs/ROADMAP.md` Phase 0 Status to **Complete**.
+  - **Gate verdict: PASS** — Phase 0 ready for human approval to proceed to Phase 1.
+  - Indonesian gate summary written for the person: foundation complete (monorepo, CI, Wrangler config), Spike 0 proven (100 msgs in 5–14s via Queue, real device verified), 8 decisions closed, security baseline (0 Critical/High), risks tracked, next human tasks listed.
 - **Round 1 review of `fix/ci-e2e-job` — Tech Lead PASS (`docs/reviews/fix-ci-e2e-job-r1.md`, merged into `main`):**
   - Reviewed `8fccb44..fix/ci-e2e-job` (`407f067`, `7409031`); 6 files changed: `.github/workflows/ci.yml`, `docs/DEVOPS.md`, `docs/HANDOFF.md`, `docs/TESTING.md`, `docs/tasks/phase-2.md`, `docs/tasks/phase-3.md`.
   - Confirmed only the `e2e` job was removed from `.github/workflows/ci.yml`; `check` (6 steps, incl. `pnpm audit --audit-level=high`), `secret-scan` (2 steps, SHA-pinned Gitleaks), and T0.6 findings M-1, M-2, M-3, L-1, L-3, L-4, L-5 remain untouched.

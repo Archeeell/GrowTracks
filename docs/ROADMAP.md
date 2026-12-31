@@ -15,7 +15,7 @@ Within a phase agents work without asking. The person is asked only at gates, an
 
 | # | Phase | Goal | Exit criteria | Status |
 |---|---|---|---|---|
-| 0 | Foundation and Spike | Repo scaffold, CI, resolved open items, push proven on free plan | CI green from a clean clone; Spike 0 verdict recorded with measured numbers; O-001, O-002, O-004, O-005, O-007, O-008 resolved; free-tier table re-verified | Not started |
+| 0 | Foundation and Spike | Repo scaffold, CI, resolved open items, push proven on free plan | CI green from a clean clone; Spike 0 verdict recorded with measured numbers; O-001, O-002, O-004, O-005, O-007, O-008 resolved; free-tier table re-verified | Complete |
 | 1 | Contract, data, catalog | Shared language and storage ready | Contract compiles and OpenAPI generated; every FR maps to endpoints (traceability table); migrations apply on a clean D1; seed loads twice with zero changes; DESIGN.md screen specs complete; data sources cleared (O-003) | Not started |
 | 2 | Backend core | Auth, worlds, trackers, harvest, quotas | All contract endpoints (except push and admin) implemented; contract and integration tests green; abuse cases 1 to 7 pass; no open Critical/High | Not started |
 | 3 | Frontend core | PWA shell and every MVP screen except admin and push | Screens match Figma nodes; EN and ID complete; offline shell works; E2E journeys 1, 2, 4 pass; accessibility checks pass on S-01 to S-03 | Not started |
