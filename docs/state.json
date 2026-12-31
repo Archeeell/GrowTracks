@@ -3,11 +3,11 @@
   "phase": 1,
   "task": "T1.2",
   "role": "architect",
-  "stage": "in_review",
-  "round": 0,
+  "stage": "awaiting_merge",
+  "round": 1,
   "branch": "docs/t1.2-fr-traceability",
   "baseCommit": "50ae20b94a412c925fc913f55dc8bf1df6479004",
-  "lastVerdict": null,
+  "lastVerdict": "PASS",
   "gate": false,
   "note": null
 }
