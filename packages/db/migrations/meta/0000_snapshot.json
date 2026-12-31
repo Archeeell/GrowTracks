@@ -1,0 +1,905 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "e34251b8-f3de-431b-ba79-e679a3303c41",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "catalog_items": {
+      "name": "catalog_items",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "game_item_id": {
+          "name": "game_item_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "default_duration_seconds": {
+          "name": "default_duration_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_active": {
+          "name": "is_active",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "catalog_items_kind_name_uidx": {
+          "name": "catalog_items_kind_name_uidx",
+          "columns": ["kind", "name"],
+          "isUnique": true
+        },
+        "catalog_items_kind_active_idx": {
+          "name": "catalog_items_kind_active_idx",
+          "columns": ["kind", "is_active", "name"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "catalog_items_kind_enum": {
+          "name": "catalog_items_kind_enum",
+          "value": "\"catalog_items\".\"kind\" IN ('farmable', 'provider')"
+        },
+        "catalog_items_name_len": {
+          "name": "catalog_items_name_len",
+          "value": "length(\"catalog_items\".\"name\") >= 1 AND length(\"catalog_items\".\"name\") <= 80"
+        },
+        "catalog_items_game_item_id_positive": {
+          "name": "catalog_items_game_item_id_positive",
+          "value": "\"catalog_items\".\"game_item_id\" IS NULL OR \"catalog_items\".\"game_item_id\" > 0"
+        },
+        "catalog_items_duration_bounds": {
+          "name": "catalog_items_duration_bounds",
+          "value": "\"catalog_items\".\"default_duration_seconds\" BETWEEN 31 AND 31536000"
+        },
+        "catalog_items_is_active_bool": {
+          "name": "catalog_items_is_active_bool",
+          "value": "\"catalog_items\".\"is_active\" IN (0, 1)"
+        },
+        "catalog_items_source_len": {
+          "name": "catalog_items_source_len",
+          "value": "length(\"catalog_items\".\"source\") >= 1 AND length(\"catalog_items\".\"source\") <= 64"
+        },
+        "catalog_items_created_at_min": {
+          "name": "catalog_items_created_at_min",
+          "value": "\"catalog_items\".\"created_at\" >= 0"
+        },
+        "catalog_items_updated_at_min": {
+          "name": "catalog_items_updated_at_min",
+          "value": "\"catalog_items\".\"updated_at\" >= 0"
+        }
+      }
+    },
+    "notification_outbox": {
+      "name": "notification_outbox",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subscription_id": {
+          "name": "subscription_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tracker_ids": {
+          "name": "tracker_ids",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "next_attempt_at": {
+          "name": "next_attempt_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lease_until": {
+          "name": "lease_until",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "notification_outbox_dispatch_idx": {
+          "name": "notification_outbox_dispatch_idx",
+          "columns": ["status", "next_attempt_at", "lease_until"],
+          "isUnique": false
+        },
+        "notification_outbox_user_id_idx": {
+          "name": "notification_outbox_user_id_idx",
+          "columns": ["user_id"],
+          "isUnique": false
+        },
+        "notification_outbox_subscription_id_idx": {
+          "name": "notification_outbox_subscription_id_idx",
+          "columns": ["subscription_id"],
+          "isUnique": false
+        },
+        "notification_outbox_created_at_idx": {
+          "name": "notification_outbox_created_at_idx",
+          "columns": ["created_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "notification_outbox_user_id_users_id_fk": {
+          "name": "notification_outbox_user_id_users_id_fk",
+          "tableFrom": "notification_outbox",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "notification_outbox_subscription_id_push_subscriptions_id_fk": {
+          "name": "notification_outbox_subscription_id_push_subscriptions_id_fk",
+          "tableFrom": "notification_outbox",
+          "tableTo": "push_subscriptions",
+          "columnsFrom": ["subscription_id"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "notification_outbox_tracker_ids_json": {
+          "name": "notification_outbox_tracker_ids_json",
+          "value": "json_valid(\"notification_outbox\".\"tracker_ids\") AND json_type(\"notification_outbox\".\"tracker_ids\") = 'array'"
+        },
+        "notification_outbox_status_enum": {
+          "name": "notification_outbox_status_enum",
+          "value": "\"notification_outbox\".\"status\" IN ('pending', 'sent', 'failed', 'skipped')"
+        },
+        "notification_outbox_attempts_nonneg": {
+          "name": "notification_outbox_attempts_nonneg",
+          "value": "\"notification_outbox\".\"attempts\" >= 0"
+        },
+        "notification_outbox_next_attempt_at_min": {
+          "name": "notification_outbox_next_attempt_at_min",
+          "value": "\"notification_outbox\".\"next_attempt_at\" >= 0"
+        },
+        "notification_outbox_lease_until_min": {
+          "name": "notification_outbox_lease_until_min",
+          "value": "\"notification_outbox\".\"lease_until\" IS NULL OR \"notification_outbox\".\"lease_until\" >= 0"
+        },
+        "notification_outbox_created_at_min": {
+          "name": "notification_outbox_created_at_min",
+          "value": "\"notification_outbox\".\"created_at\" >= 0"
+        },
+        "notification_outbox_sent_at_min": {
+          "name": "notification_outbox_sent_at_min",
+          "value": "\"notification_outbox\".\"sent_at\" IS NULL OR \"notification_outbox\".\"sent_at\" >= 0"
+        }
+      }
+    },
+    "oauth_identities": {
+      "name": "oauth_identities",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider_user_id": {
+          "name": "provider_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "oauth_identities_provider_user_uidx": {
+          "name": "oauth_identities_provider_user_uidx",
+          "columns": ["provider", "provider_user_id"],
+          "isUnique": true
+        },
+        "oauth_identities_user_id_idx": {
+          "name": "oauth_identities_user_id_idx",
+          "columns": ["user_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "oauth_identities_user_id_users_id_fk": {
+          "name": "oauth_identities_user_id_users_id_fk",
+          "tableFrom": "oauth_identities",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "oauth_identities_provider_enum": {
+          "name": "oauth_identities_provider_enum",
+          "value": "\"oauth_identities\".\"provider\" IN ('discord', 'google')"
+        },
+        "oauth_identities_provider_user_id_nonempty": {
+          "name": "oauth_identities_provider_user_id_nonempty",
+          "value": "length(\"oauth_identities\".\"provider_user_id\") >= 1"
+        },
+        "oauth_identities_created_at_min": {
+          "name": "oauth_identities_created_at_min",
+          "value": "\"oauth_identities\".\"created_at\" >= 0"
+        }
+      }
+    },
+    "push_subscriptions": {
+      "name": "push_subscriptions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "endpoint": {
+          "name": "endpoint",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "p256dh": {
+          "name": "p256dh",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "auth": {
+          "name": "auth",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_success_at": {
+          "name": "last_success_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "failure_count": {
+          "name": "failure_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "push_subscriptions_endpoint_uidx": {
+          "name": "push_subscriptions_endpoint_uidx",
+          "columns": ["endpoint"],
+          "isUnique": true
+        },
+        "push_subscriptions_user_id_idx": {
+          "name": "push_subscriptions_user_id_idx",
+          "columns": ["user_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "push_subscriptions_user_id_users_id_fk": {
+          "name": "push_subscriptions_user_id_users_id_fk",
+          "tableFrom": "push_subscriptions",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "push_subscriptions_endpoint_https": {
+          "name": "push_subscriptions_endpoint_https",
+          "value": "length(\"push_subscriptions\".\"endpoint\") <= 2048 AND \"push_subscriptions\".\"endpoint\" LIKE 'https://%'"
+        },
+        "push_subscriptions_p256dh_nonempty": {
+          "name": "push_subscriptions_p256dh_nonempty",
+          "value": "length(\"push_subscriptions\".\"p256dh\") >= 1"
+        },
+        "push_subscriptions_auth_nonempty": {
+          "name": "push_subscriptions_auth_nonempty",
+          "value": "length(\"push_subscriptions\".\"auth\") >= 1"
+        },
+        "push_subscriptions_created_at_min": {
+          "name": "push_subscriptions_created_at_min",
+          "value": "\"push_subscriptions\".\"created_at\" >= 0"
+        },
+        "push_subscriptions_last_success_at_min": {
+          "name": "push_subscriptions_last_success_at_min",
+          "value": "\"push_subscriptions\".\"last_success_at\" IS NULL OR \"push_subscriptions\".\"last_success_at\" >= 0"
+        },
+        "push_subscriptions_failure_count_nonneg": {
+          "name": "push_subscriptions_failure_count_nonneg",
+          "value": "\"push_subscriptions\".\"failure_count\" >= 0"
+        }
+      }
+    },
+    "sessions": {
+      "name": "sessions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token_hash": {
+          "name": "token_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "refreshed_at": {
+          "name": "refreshed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "sessions_token_hash_uidx": {
+          "name": "sessions_token_hash_uidx",
+          "columns": ["token_hash"],
+          "isUnique": true
+        },
+        "sessions_user_id_idx": {
+          "name": "sessions_user_id_idx",
+          "columns": ["user_id"],
+          "isUnique": false
+        },
+        "sessions_expires_at_idx": {
+          "name": "sessions_expires_at_idx",
+          "columns": ["expires_at"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "sessions_user_id_users_id_fk": {
+          "name": "sessions_user_id_users_id_fk",
+          "tableFrom": "sessions",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "sessions_token_hash_nonempty": {
+          "name": "sessions_token_hash_nonempty",
+          "value": "length(\"sessions\".\"token_hash\") >= 1"
+        },
+        "sessions_created_at_min": {
+          "name": "sessions_created_at_min",
+          "value": "\"sessions\".\"created_at\" >= 0"
+        },
+        "sessions_expires_after_created": {
+          "name": "sessions_expires_after_created",
+          "value": "\"sessions\".\"expires_at\" >= \"sessions\".\"created_at\""
+        },
+        "sessions_refreshed_at_min": {
+          "name": "sessions_refreshed_at_min",
+          "value": "\"sessions\".\"refreshed_at\" >= 0"
+        }
+      }
+    },
+    "trackers": {
+      "name": "trackers",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "world_id": {
+          "name": "world_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "catalog_item_id": {
+          "name": "catalog_item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "planted_at": {
+          "name": "planted_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "duration_seconds": {
+          "name": "duration_seconds",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ready_at": {
+          "name": "ready_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "notified_at": {
+          "name": "notified_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "harvested_at": {
+          "name": "harvested_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "trackers_user_status_ready_idx": {
+          "name": "trackers_user_status_ready_idx",
+          "columns": ["user_id", "status", "ready_at"],
+          "isUnique": false
+        },
+        "trackers_due_tick_idx": {
+          "name": "trackers_due_tick_idx",
+          "columns": ["ready_at"],
+          "isUnique": false,
+          "where": "\"trackers\".\"status\" = 'active' AND \"trackers\".\"notified_at\" IS NULL"
+        },
+        "trackers_world_id_idx": {
+          "name": "trackers_world_id_idx",
+          "columns": ["world_id"],
+          "isUnique": false
+        },
+        "trackers_catalog_item_id_idx": {
+          "name": "trackers_catalog_item_id_idx",
+          "columns": ["catalog_item_id"],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "trackers_world_id_worlds_id_fk": {
+          "name": "trackers_world_id_worlds_id_fk",
+          "tableFrom": "trackers",
+          "tableTo": "worlds",
+          "columnsFrom": ["world_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "trackers_user_id_users_id_fk": {
+          "name": "trackers_user_id_users_id_fk",
+          "tableFrom": "trackers",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "trackers_catalog_item_id_catalog_items_id_fk": {
+          "name": "trackers_catalog_item_id_catalog_items_id_fk",
+          "tableFrom": "trackers",
+          "tableTo": "catalog_items",
+          "columnsFrom": ["catalog_item_id"],
+          "columnsTo": ["id"],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "trackers_label_len": {
+          "name": "trackers_label_len",
+          "value": "\"trackers\".\"label\" IS NULL OR (length(\"trackers\".\"label\") >= 1 AND length(\"trackers\".\"label\") <= 40)"
+        },
+        "trackers_planted_at_min": {
+          "name": "trackers_planted_at_min",
+          "value": "\"trackers\".\"planted_at\" >= 0"
+        },
+        "trackers_duration_bounds": {
+          "name": "trackers_duration_bounds",
+          "value": "\"trackers\".\"duration_seconds\" BETWEEN 31 AND 31536000"
+        },
+        "trackers_ready_at_consistent": {
+          "name": "trackers_ready_at_consistent",
+          "value": "\"trackers\".\"ready_at\" = \"trackers\".\"planted_at\" + \"trackers\".\"duration_seconds\""
+        },
+        "trackers_status_enum": {
+          "name": "trackers_status_enum",
+          "value": "\"trackers\".\"status\" IN ('active', 'harvested')"
+        },
+        "trackers_notified_at_min": {
+          "name": "trackers_notified_at_min",
+          "value": "\"trackers\".\"notified_at\" IS NULL OR \"trackers\".\"notified_at\" >= 0"
+        },
+        "trackers_harvested_at_min": {
+          "name": "trackers_harvested_at_min",
+          "value": "\"trackers\".\"harvested_at\" IS NULL OR \"trackers\".\"harvested_at\" >= 0"
+        },
+        "trackers_created_at_min": {
+          "name": "trackers_created_at_min",
+          "value": "\"trackers\".\"created_at\" >= 0"
+        },
+        "trackers_updated_at_min": {
+          "name": "trackers_updated_at_min",
+          "value": "\"trackers\".\"updated_at\" >= 0"
+        }
+      }
+    },
+    "users": {
+      "name": "users",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "avatar_url": {
+          "name": "avatar_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'en'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_login_at": {
+          "name": "last_login_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "users_display_name_len": {
+          "name": "users_display_name_len",
+          "value": "length(\"users\".\"display_name\") >= 1 AND length(\"users\".\"display_name\") <= 100"
+        },
+        "users_avatar_url_https": {
+          "name": "users_avatar_url_https",
+          "value": "\"users\".\"avatar_url\" IS NULL OR (length(\"users\".\"avatar_url\") <= 2048 AND \"users\".\"avatar_url\" LIKE 'https://%')"
+        },
+        "users_locale_enum": {
+          "name": "users_locale_enum",
+          "value": "\"users\".\"locale\" IN ('en', 'id')"
+        },
+        "users_created_at_min": {
+          "name": "users_created_at_min",
+          "value": "\"users\".\"created_at\" >= 0"
+        },
+        "users_last_login_at_min": {
+          "name": "users_last_login_at_min",
+          "value": "\"users\".\"last_login_at\" >= 0"
+        }
+      }
+    },
+    "worlds": {
+      "name": "worlds",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "worlds_user_id_name_uidx": {
+          "name": "worlds_user_id_name_uidx",
+          "columns": ["user_id", "name"],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "worlds_user_id_users_id_fk": {
+          "name": "worlds_user_id_users_id_fk",
+          "tableFrom": "worlds",
+          "tableTo": "users",
+          "columnsFrom": ["user_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "worlds_name_format": {
+          "name": "worlds_name_format",
+          "value": "length(\"worlds\".\"name\") BETWEEN 1 AND 24 AND \"worlds\".\"name\" NOT GLOB '*[^A-Z0-9]*'"
+        },
+        "worlds_created_at_min": {
+          "name": "worlds_created_at_min",
+          "value": "\"worlds\".\"created_at\" >= 0"
+        }
+      }
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

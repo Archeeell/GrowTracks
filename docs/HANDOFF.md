@@ -5,16 +5,34 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (**T1.2** round 1 review **PASS** — ready to merge).
-- **Branch:** `docs/t1.2-fr-traceability`
-- **Last session summary:** Completed Tech Lead round 1 review of **T1.2** (`docs/reviews/T1.2-r1.md`) against `50ae20b94a412c925fc913f55dc8bf1df6479004..3e70d6b` (ignoring orchestrator `docs/state.json`-only commits). Independent programmatic cross-check verified 24/24 OpenAPI operations, 15/15 PRD FRs with exact AC ranges, 11/11 strict JSON write ops under `FR-15` AC2, `GET /api/v1/health` NFR exception, `NotificationQueueMessage`, and primary/reverse table symmetry (0 mismatches). `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Verdict: **PASS** (4 non-blocking Minors noted).
+- **Last role:** Tech Lead (**T1.3** round 1 review **PASS** — ready to merge).
+- **Branch:** `feat/t1.3-drizzle-schema`
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.3** (`docs/reviews/T1.3-r1.md`) against `95c2b647964dd100de4aa048c0e17aa2dd23c283..371dae4` (ignoring orchestrator `docs/state.json`-only commits). Verified `pnpm --filter @growtracks/db run db:migrate:local` ×2 (27 commands OK, then `No migrations to apply!`), `drizzle-kit check`, `pnpm run check` (Prettier, ESLint, `tsc`, Vitest 3/3 files & 24/24 tests, `packages/contract` build), `pnpm audit --audit-level=high` (exit 0; 1 moderate dev-only `esbuild` advisory via `drizzle-kit`), full 8-table/column/FK/15-index parity against `docs/DATABASE.md` and `docs/ARCHITECTURE.md` §4B (including T0.5 per-device `notification_outbox`), and Context7 Node 22.x `node:sqlite` unflagged version (`v22.13.0`). Verdict: **PASS** (0 Blockers, 0 Majors, 8 non-blocking Minors noted).
 
 ## Next task
 
-1. **Merge** `docs/t1.2-fr-traceability` into `main` (orchestrator/human step; subagent does not merge or push).
-2. Proceed to **T1.3** (Database — Drizzle schema, constraints, indexes, first migration).
+1. **Merge** `feat/t1.3-drizzle-schema` into `main` (orchestrator/human step; subagent does not merge or push).
+2. After T1.3 merges, proceed to **T1.4** (PM — clear data sources, verify licenses, write credits text).
 
 ## Done since the last gate
+
+- **T1.3 round 1 review — Tech Lead PASS (`docs/reviews/T1.3-r1.md` on `feat/t1.3-drizzle-schema`):**
+  - Independent verification confirmed all 8 tables, columns, defaults, FKs (`ON DELETE CASCADE`, `ON DELETE RESTRICT`, `ON DELETE SET NULL`), CHECK constraints, 15 named indexes, T0.5 per-device `notification_outbox` carry-over, no `email` column (D-023), and mirrored contract limits match `docs/DATABASE.md` and `packages/db/src/schema.ts` with zero drift.
+  - Verified clean local D1 migration apply (`db:migrate:local` ×2: 27 commands OK, idempotent on re-run), `drizzle-kit check`, `pnpm run check` green (3/3 files, 24/24 tests), and `pnpm audit --audit-level=high` exit 0.
+  - Logged 8 non-blocking Minors: unpinned `npx wrangler` local script (pending upstream `ws@8.23.1` fix), case-insensitive SQLite `LIKE 'https://%'`, `engines.node` bump note (`>=22.13.0` for unflagged `node:sqlite`), test-only relative import of `packages/contract/src/limits.ts`, negative CHECK test gaps on `users`/secondary checks, `GROUP BY user_id ORDER BY MIN(ready_at)` for Phase 4 cron tick, independent `world_id`/`user_id` FKs on `trackers` (service-layer check / optional composite FK), and 1 moderate dev-only `esbuild@0.18.20` advisory via `drizzle-kit`.
+  - Ready to merge into `main`.
+
+- **T1.3 complete — Database (`feat/t1.3-drizzle-schema`, ready for Tech Lead review):**
+  - Finalized `docs/DATABASE.md` with every table, CHECK constraint, FK policy, index rationale (query served), migration workflow, and the T0.5 per-device `notification_outbox` carry-over (`subscription_id` nullable with `ON DELETE SET NULL`, `lease_until`, `attempts`, `next_attempt_at`, and index `notification_outbox_dispatch_idx` on `(status, next_attempt_at, lease_until)`).
+  - Implemented `packages/db/src/schema.ts` with all 8 tables (`users`, `oauth_identities`, `sessions`, `catalog_items`, `worlds`, `trackers`, `push_subscriptions`, `notification_outbox`), ULID `TEXT` PKs, UTC epoch-second `INTEGER` timestamps (`>= 0`), mirrored domain bound constants (verified by test against `packages/contract/src/limits.ts` to respect the ESLint boundary rule), no `email` column (D-023), `ON DELETE CASCADE` on user-owned tables, `ON DELETE RESTRICT` on `trackers.catalog_item_id`, `ON DELETE SET NULL` on `notification_outbox.subscription_id`, partial index `trackers_due_tick_idx` on `(ready_at) WHERE status = 'active' AND notified_at IS NULL`, `ready_at = planted_at + duration_seconds` CHECK, D-021 world name GLOB check, D-022 duration bounds, HTTPS prefix checks, and JSON array check on `notification_outbox.tracker_ids`.
+  - Added `packages/db/src/index.ts` (`createDb(d1)` + schema re-exports), `packages/db/drizzle.config.ts`, `packages/db/wrangler.jsonc` (`migrations_dir: "migrations"`), and updated `packages/db/package.json` (`./schema` export, `db:generate`, `db:migrate:local`) and `packages/db/tsconfig.json`.
+  - Pinned exact dependencies in `packages/db`: `drizzle-orm@0.45.4` (Apache-2.0), dev `drizzle-kit@0.31.11` (MIT), `@cloudflare/workers-types@5.20261229.1` (MIT OR Apache-2.0). Did **not** pin `wrangler` inside `packages/db` because its current latest (`4.177.0` / `4.176.2`) pulls `miniflare -> ws@8.23.1` (4 High advisories, fails CI `pnpm audit --audit-level=high`).
+  - Generated forward-only migration `packages/db/migrations/0000_init.sql` (+ `meta/_journal.json`, `meta/0000_snapshot.json`) via `drizzle-kit generate --name=init`.
+  - Applied cleanly to local D1 via `pnpm --filter @growtracks/db run db:migrate:local` (27 commands OK, second run reports `No migrations to apply!`, verified live `sqlite_master` tables/indexes, `UNIQUE` rejection on duplicate world name, and `ON DELETE CASCADE` on user deletion). Removed local `.wrangler` state afterwards.
+  - Added `packages/db/src/schema.test.ts` (11 tests using Node 24 `node:sqlite` with `PRAGMA foreign_keys = ON`): contract-limit parity, no `email` column, every "No duplicates" rule, CHECK constraints, duplicate items allowed in a world, `ON DELETE RESTRICT` on `catalog_items`, nullable `subscription_id` + `lease_until` + `ON DELETE SET NULL` on `notification_outbox`, full account-deletion cascade preserving other users' rows, and `EXPLAIN QUERY PLAN` index checks for dashboard, tick, and outbox dispatch queries.
+  - **Follow-up note for Backend/DevOps (outside Database ownership):** add `"migrations_dir": "../../packages/db/migrations"` to each `d1_databases` entry in `apps/api/wrangler.jsonc` before running migrations from `apps/api` or CI deploy; note the upstream `miniflare -> ws@8.23.1` advisories before pinning `wrangler` in `apps/api`.
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 3/3 files & 24/24 tests, `generate:openapi` build) and `pnpm audit --audit-level=high` clean (exit 0; 1 moderate in `drizzle-kit` transitive `esbuild`).
+
 
 - **T1.2 round 1 review — Tech Lead PASS (`docs/reviews/T1.2-r1.md` on `docs/t1.2-fr-traceability`):**
   - Independent OpenAPI/PRD/API-CONTRACT cross-check verified all 24 operations across 18 paths (0 missing/extra, 0 `operationId`/auth/admin mismatches), all 15 PRD FRs (`FR-01`–`FR-15`) with exact AC ranges, all 11 strict JSON write operations matching `FR-15` AC2 verbatim, `GET /api/v1/health` NFR liveness exception, `FR-11`/`FR-14` client/static-only notes, `NotificationQueueMessage` (`{ outbox_id }`), and 0 primary/reverse table asymmetries.
@@ -177,7 +195,7 @@ None.
   - `pnpm audit` currently passes with no vulnerabilities; threshold set to `--audit-level=high` per DEVOPS.md.
 - **T0.5 notes & follow-ups:**
   - `apps/api/wrangler.jsonc` uses `compatibility_date: "2026-12-27"` (dates ≥ `2026-08-04` enable Node.js compatibility by default) and explicit per-env non-inheritable `d1_databases` and `queues` bindings with distinct queue names.
-  - Database role (Phase 1): update `docs/DATABASE.md` `notification_outbox` schema for **per-device delivery granularity**: nullable `subscription_id` (NULL for 0-sub `status='skipped'` rows), `lease_until`, `attempts`, `next_attempt_at`, and index `(status, next_attempt_at, lease_until)` so retry state is tracked per device without duplicating pushes to devices that already succeeded.
+  - ~~Database role (Phase 1): update `docs/DATABASE.md` `notification_outbox` schema for **per-device delivery granularity**: nullable `subscription_id` (NULL for 0-sub `status='skipped'` rows), `lease_until`, `attempts`, `next_attempt_at`, and index `(status, next_attempt_at, lease_until)` so retry state is tracked per device without duplicating pushes to devices that already succeeded.~~ *(Done in T1.3 on `feat/t1.3-drizzle-schema`.)*
   - DevOps role (Phase 0 exit / Phase 4): update `docs/DEVOPS.md:56` Queue ops estimate from `about 3,000` to `4,500–9,900` (500 DAU × 3 events/day, 1–2 devices + retries).
   - Backend/DevOps (before Phase 4 deploy): create the actual Cloudflare queues (`growtracks-notifications-staging`, `growtracks-notifications`) alongside the D1 databases.
   - DevOps/Tech Lead note: Queue ops/day at 500 DAU × 3 events/day hits **90–99%** of Free quota (10,000/day) if users average 2 devices; `docs/ARCHITECTURE.md` §4B records the 1-msg-per-user fallback if usage approaches 50%.
