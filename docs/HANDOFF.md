@@ -5,17 +5,23 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** DevOps.
-- **Last session summary:** Removed the broken `e2e` job from `.github/workflows/ci.yml` (T0.6 **L-2**) and aligned E2E expectations across `docs/DEVOPS.md`, `docs/TESTING.md`, `docs/tasks/phase-2.md`, and `docs/tasks/phase-3.md` on branch `fix/ci-e2e-job` (stacked on `docs/t0.6-security-review`). Playwright E2E and the CI `e2e` job are explicitly scheduled to return in **Phase 3 (`T3.8`)**. Kept `T0.7` as the next task. `pnpm run check` green.
+- **Last role:** Tech Lead.
+- **Last session summary:** Completed **round 1 review of `fix/ci-e2e-job`** (**verdict: PASS**, `docs/reviews/fix-ci-e2e-job-r1.md`, commits `407f067` and `7409031` branched from `8fccb44`). Verified only the `e2e` job was removed from `.github/workflows/ci.yml` (`check` and `secret-scan` + unrelated T0.6 findings untouched), YAML validity (`yaml.safe_load`), zero Playwright/`test:e2e` across all 6 `package.json` files, no active `pull_request.files` or Phase 2 Playwright E2E references, cross-doc alignment (`DEVOPS.md`, `TESTING.md`, `phase-2.md`, `phase-3.md` vs `ROADMAP.md`, `D-016`, `phase-4.md` `T4.6`, `tests/e2e/README.md`), explicit Phase 3 `T3.8` restore tracking, Conventional Commits, and `pnpm run check` (green). **0 Blockers, 0 Majors, 3 Minors** (non-blocking). Not merged yet pending user approval; note `docs/t0.6-security-review` has already been merged locally into `main` at `c761235`, so rebase `fix/ci-e2e-job` onto `main` and reconcile `docs/HANDOFF.md` before merging.
 
 ## Next task
 
-1. **Tech Lead review of T0.6** (`docs/t0.6-security-review`) and `fix/ci-e2e-job` & merge to `main` (pending user approval).
+1. **User approval to rebase & merge `fix/ci-e2e-job`** into `main` (Tech Lead verdict: **PASS**; reconcile `docs/HANDOFF.md` with local `main` at `c761235` to preserve `T0.6-r1.md`, M-2 resolution, and T0.6 minor fixes).
 2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
 
-- **DevOps CI cleanup (`fix/ci-e2e-job`, awaiting Tech Lead review & user approval to merge):**
+- **Round 1 review of `fix/ci-e2e-job` — Tech Lead PASS (`docs/reviews/fix-ci-e2e-job-r1.md`, awaiting user approval to merge):**
+  - Reviewed `8fccb44..fix/ci-e2e-job` (`407f067`, `7409031`); 6 files changed: `.github/workflows/ci.yml`, `docs/DEVOPS.md`, `docs/HANDOFF.md`, `docs/TESTING.md`, `docs/tasks/phase-2.md`, `docs/tasks/phase-3.md`.
+  - Confirmed only the `e2e` job was removed from `.github/workflows/ci.yml`; `check` (6 steps, incl. `pnpm audit --audit-level=high`), `secret-scan` (2 steps, SHA-pinned Gitleaks), and T0.6 findings M-1, M-2, M-3, L-1, L-3, L-4, L-5 remain untouched.
+  - Verified YAML parses cleanly (`yaml.safe_load`, no tabs, LF endings, trailing newline), zero Playwright deps/`test:e2e` scripts in all 6 `package.json` files, and `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 4/4, build).
+  - Verified no leftover active `pull_request.files` trigger or conflicting Phase 2 Playwright E2E expectations; all doc edits match `docs/ROADMAP.md`, `docs/DECISIONS.md` (`D-016`), `docs/tasks/phase-4.md` (`T4.6`), and `tests/e2e/README.md`; `T0.7` remains the next task; Phase 3 `T3.8` restore tracking is clear.
+  - Logged **3 non-blocking Minors** (wording drift at `docs/HANDOFF.md:108`, `[phase-exit]`/`packages/**`/`tests/e2e/**` trigger note for `docs/DEVOPS.md:32`, and expected `docs/HANDOFF.md` rebase conflict against local `main` at `c761235`).
+- **DevOps CI cleanup (`fix/ci-e2e-job`, Tech Lead PASS — `docs/reviews/fix-ci-e2e-job-r1.md`, awaiting user approval to merge):**
   - Removed only the `e2e` job from `.github/workflows/ci.yml` (T0.6 **L-2**): verified `github.event.pull_request.files.*.filename` condition is invalid on standard `pull_request` payloads, no `test:e2e` script exists in any `package.json`, and no Playwright dependency is installed.
   - **Must return:** restore the `e2e` CI job in **Phase 3 (`T3.8`)** when Playwright E2E tests and `test:e2e` are added, using a valid trigger (`paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`) instead of `github.event.pull_request.files`.
   - **Doc conflicts resolved (explicitly requested by the person):**
