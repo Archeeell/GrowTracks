@@ -32,6 +32,27 @@ Owner: Security role. Decision: D-015. Severity: **Critical** and **High** block
 | S-14 | Account deletion removes all user data (verified by test). |
 | S-15 | No analytics or third-party scripts. Fonts and assets are self-hosted. |
 
+## Headers implementation plan (S-08)
+
+Added during **T0.6** (`docs/reviews/T0.6-security.md`). No CORS headers (`Access-Control-Allow-Origin`) are ever set (same-origin only per `docs/API-CONTRACT.md`).
+
+- **API responses (`/api/v1/*`, `/auth/*`, and error responses)** — applied via a single Hono middleware in `apps/api` (Phase 2):
+  - `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: no-referrer`
+  - `Cache-Control: no-store` (for `/auth/*`, `/me`, `/push/*`, `/admin/*`, and user-scoped responses)
+  - `Cross-Origin-Resource-Policy: same-origin`
+  - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (production HTTPS only; omit on `http://localhost`)
+- **PWA shell, HTML, and static assets (`apps/web`)** — applied via `apps/web/public/_headers` (Cloudflare Workers Static Assets) or Worker response wrapper (Phase 3):
+  - `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://cdn.discordapp.com https://lh3.googleusercontent.com; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'` (drop the avatar origins if OAuth avatars are not rendered directly; never add `'unsafe-inline'` to `script-src`)
+  - `X-Content-Type-Options: nosniff`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()`
+  - `Cross-Origin-Opener-Policy: same-origin`
+  - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (production HTTPS only)
+  - Service worker `/sw.js`: `Cache-Control: no-cache` so updates revalidate reliably.
+- **Verification:** Add automated header checks in `tests/security/` against a running local/staging build for `/`, `/sw.js`, `/api/v1/health`, and a 401/404 JSON response (Phase 3/6). Note: `_headers` applies only to static assets (`apps/web`), never to Worker-generated API responses (`apps/api` uses the Hono middleware above). During Phase 2/3, verify `form-action 'self'` works cleanly with `/auth/{provider}/start` (if ever triggered via `<form>` rather than `<a href>` `GET`) and confirm `style-src 'self'` with `vite-plugin-pwa` / React (avoid inline `style` attributes).
+
 ## Review cadence
 
 - **Each phase end:** Security reviews the phase diff against this table and the abuse cases below. Findings go to `docs/reviews/` with severity.

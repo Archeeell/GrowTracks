@@ -6,14 +6,27 @@ The last agent session updates this file before it ends. The next session, in an
 
 - **Phase:** 0 (Foundation and Spike), in progress.
 - **Last role:** Tech Lead.
-- **Last session summary:** Completed **T0.5 round 2 review** (**verdict: PASS**, `docs/reviews/T0.5-r2.md`) and merged `docs/t0.5-architecture-limits` into `main` (`c22aed7`). **Major #1** (`CHANGELOG.md` `### Contract` entry) and **Minors #2, #3, #5, #6, #7** are all resolved; **Minor #4** cross-doc carry-overs (`docs/DATABASE.md`, `docs/DEVOPS.md:56`) remain cleanly tracked for Database/DevOps. Zero Blockers, zero Majors, zero regressions; `pnpm run check` green. Ready for **T0.6 (Security)**.
+- **Last session summary:** Completed **T0.6 round 1 review** (**verdict: PASS**, `docs/reviews/T0.6-r1.md`), fixed Minors **#1–#6**, resolved **M-2** per user approval (repo switched to **`public`**, **Secret Scanning** + **Push Protection** + **Dependabot vulnerability alerts** enabled, `main` branch protection requiring **`Check`** + **`Secret Scan`** with `strict: true`), and merged `docs/t0.6-security-review` into `main` (ready for user to push). Note: stacked branch `fix/ci-e2e-job` (L-2) needs separate review/reconciliation.
 
 ## Next task
 
-1. **T0.6 (Security)** — review scaffold and CI (secret scanning, audit, headers plan).
-2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
+1. **User pushes `main`** to `origin/main` (T0.6 merged locally).
+2. **Review `fix/ci-e2e-job`** (stacked on `8fccb44`, addresses L-2; reconcile `docs/HANDOFF.md` when merging/rebasing).
+3. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
+
+- **T0.6 round 1 review — Tech Lead PASS (`docs/reviews/T0.6-r1.md`, Minors #1–#6 fixed, M-2 resolved, merged into `main`):**
+  - Verified completion criterion (*"Findings recorded; no open Critical/High"*): **0 Critical, 0 High, 3 Medium (M-2 resolved), 5 Low**; Headers implementation plan added to `docs/SECURITY.md`.
+  - **M-2 resolved (2026-12-31):** GitHub repo `Archeeell/GrowTracks` switched to **`public`** (per `D-011`); **Secret Scanning**, **Push Protection**, and **Dependabot vulnerability alerts** enabled; `main` branch protection enabled requiring **`Check`** + **`Secret Scan`** (`strict: true`, `allow_force_pushes: false`, `allow_deletions: false`, `enforce_admins: false`).
+  - **Minors #1–#6 fixed/documented:** `L-4` → `L-3` cross-ref in S-12, `API-CONTRACT.md:7-8` citation, `--log-opts=-1` wording, `ci.yml:55-58` SARIF default upload clarification, `img-src` aligned to `SECURITY.md:47`, and `docs/SECURITY.md` Phase 2/3 verification note (`_headers` scope, `form-action 'self'`, `style-src 'self'`).
+  - Minor #7 carried over: `fix/ci-e2e-job` (L-2) requires separate Tech Lead review and `HANDOFF.md` reconciliation.
+- **T0.6 complete (Tech Lead PASS — `docs/reviews/T0.6-r1.md`, awaiting merge approval) on branch `docs/t0.6-security-review`:**
+  - Wrote full Phase 0 security review in `docs/reviews/T0.6-security.md` covering `SECURITY.md` S-01 to S-15, dependency audit, Gitleaks CI logs, git history scan, GitHub repo posture, `spikes/push/`, and abuse case schedule (**0 Critical, 0 High, 3 Medium, 5 Low**).
+  - Direct evidence verified: `pnpm audit` (root, all severities) and `pnpm --dir spikes/push audit --audit-level=high` both returned **No known vulnerabilities found**; CI run `52777002156` logs show Gitleaks `v8.16.1` passed (`--redact` enabled, `no leaks found`); git history regex scan found zero leaked credentials, keys, tokens, or subscriptions.
+  - Added **Headers implementation plan (S-08)** to `docs/SECURITY.md` (API Hono middleware headers + `apps/web/public/_headers` strict CSP, COOP, HSTS, `/sw.js` `no-cache`, no CORS).
+  - Findings to carry forward: **M-1** upgrade `gitleaks-action` (currently `v8.16.1`, no `.gitleaks.toml`), ~~**M-2** `main` has no branch protection & GitHub repo is `private`~~ *(resolved 2026-12-31: repo `public`, Secret Scanning/Push Protection/Dependabot enabled, `main` protected)*, **M-3** wire Headers plan into `apps/api` (Phase 2) and `apps/web` (Phase 3); **L-1** Node 20 action deprecations & `persist-credentials: false`, **L-2** fragile E2E `files` trigger, **L-3** scheduled audit / `spikes/push` exclusion, **L-4** SARIF artifact retention, **L-5** SSRF private/loopback IP check on `https:` push endpoints & observability log allowlist (plus `__Host-` cookie reminder for S-02 in Phase 2).
+  - `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 4/4, build).
 
 - **T0.5 complete — Tech Lead PASS (round 2: `docs/reviews/T0.5-r2.md`, merged to `main` at `c22aed7`):**
   - Verified Major #1 resolved (`CHANGELOG.md:18-24` `### Contract` entry covers all T0.5 `limits.ts` changes per `docs/API-CONTRACT.md:13` and `D-013`).
@@ -79,6 +92,11 @@ None.
 
 ## Notes for the next session
 
+- **T0.6 Security review follow-ups (no Critical/High; full table in `docs/reviews/T0.6-security.md`):**
+  - **Review request (Tech Lead):** Branch `docs/t0.6-security-review`; inspect `docs/reviews/T0.6-security.md`, `docs/SECURITY.md` (new `Headers implementation plan`), and `docs/HANDOFF.md`.
+  - **DevOps (Phase 1):** Address **M-1** (upgrade SHA-pinned `gitleaks-action` from `v8.16.1` to v8.2x+ and add `.gitleaks.toml` covering JWK `"d"` private keys / tokens + one-time full-history scan), **L-1** (Node 24 action bumps, `persist-credentials: false`, `concurrency` group), **L-2** (replace fragile `pull_request.files` E2E trigger before Phase 3), **L-3** (optional weekly `pnpm audit` schedule), **L-4** (SARIF artifact retention).
+  - **Human + DevOps (Phase 0/1 gate):** ~~Confirm **M-2**~~ **Resolved (2026-12-31):** Repo switched to **`public`** (D-011), **Secret Scanning**, **Push Protection**, and **Dependabot vulnerability alerts** enabled, and `main` branch protection enabled requiring `Check` + `Secret Scan` (`strict: true`, no force-push, no deletions).
+  - **Backend / Frontend (Phase 2–4):** Implement **M-3** (`docs/SECURITY.md` Headers implementation plan), enforce `__Host-` cookie prefix (S-02), and add **L-5** SSRF check (block localhost/private/link-local IPs even over `https:`) + field-allowlisted structured logging (`observability.enabled: true`).
 - **T0.3 CI details:**
   - GitHub Actions pinned versions: `checkout@v4.2.2` (SHA: `11bd71901bbe5b1630ceea73d27597364c9af683`), `pnpm/action-setup@v4.0.0` (SHA: `fe02b34f77f8bc703788d5817da081398fad5dd2`), `setup-node@v4.1.0` (SHA: `39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), `gitleaks-action@v2.3.6` (SHA: `44c470ffc35caa8b1eb3e8012ca53c2f9bea4eb5`).
   - E2E job condition uses `contains(github.event.pull_request.files.*.filename, 'apps/')` — may need refinement when E2E tests exist.
