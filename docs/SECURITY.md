@@ -51,7 +51,7 @@ Added during **T0.6** (`docs/reviews/T0.6-security.md`). No CORS headers (`Acces
   - `Cross-Origin-Opener-Policy: same-origin`
   - `Strict-Transport-Security: max-age=31536000; includeSubDomains` (production HTTPS only)
   - Service worker `/sw.js`: `Cache-Control: no-cache` so updates revalidate reliably.
-- **Verification:** Add automated header checks in `tests/security/` against a running local/staging build for `/`, `/sw.js`, `/api/v1/health`, and a 401/404 JSON response (Phase 3/6).
+- **Verification:** Add automated header checks in `tests/security/` against a running local/staging build for `/`, `/sw.js`, `/api/v1/health`, and a 401/404 JSON response (Phase 3/6). Note: `_headers` applies only to static assets (`apps/web`), never to Worker-generated API responses (`apps/api` uses the Hono middleware above). During Phase 2/3, verify `form-action 'self'` works cleanly with `/auth/{provider}/start` (if ever triggered via `<form>` rather than `<a href>` `GET`) and confirm `style-src 'self'` with `vite-plugin-pwa` / React (avoid inline `style` attributes).
 
 ## Review cadence
 
