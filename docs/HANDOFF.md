@@ -5,16 +5,30 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (T1.1 round 2 review **PASS** — ready to merge).
-- **Branch:** `feat/t1.1-contract-openapi`
-- **Last session summary:** Completed Tech Lead round 2 review of **T1.1** (`docs/reviews/T1.1-r2.md`) against `a402e46bcdfcdce4c62a54bf8c55a89a95fdf916..d694c07` (ignoring orchestrator `docs/state.json`-only commits). All 9 round 1 findings (Majors #1–#2 and Minors #3–#9) verified fixed. Independent OpenAPI 3.1.0 audit clean (18 paths, 24 operations, 48 component schemas, 204 `$ref`s, 0 broken refs, 0 `allOf`, 0 example-vs-constraint mismatches). `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build) and `pnpm audit --audit-level=high` clean. Verdict: **PASS** (3 non-blocking Minors noted).
+- **Last role:** Tech Lead (**T1.2** round 1 review **PASS** — ready to merge).
+- **Branch:** `docs/t1.2-fr-traceability`
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.2** (`docs/reviews/T1.2-r1.md`) against `50ae20b94a412c925fc913f55dc8bf1df6479004..3e70d6b` (ignoring orchestrator `docs/state.json`-only commits). Independent programmatic cross-check verified 24/24 OpenAPI operations, 15/15 PRD FRs with exact AC ranges, 11/11 strict JSON write ops under `FR-15` AC2, `GET /api/v1/health` NFR exception, `NotificationQueueMessage`, and primary/reverse table symmetry (0 mismatches). `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Verdict: **PASS** (4 non-blocking Minors noted).
 
 ## Next task
 
-1. **Merge** `feat/t1.1-contract-openapi` into `main` (human/orchestrator step; do not push from subagent).
-2. Proceed to **T1.2** (Architect — FR ↔ endpoints traceability table in `docs/API-CONTRACT.md`).
+1. **Merge** `docs/t1.2-fr-traceability` into `main` (orchestrator/human step; subagent does not merge or push).
+2. Proceed to **T1.3** (Database — Drizzle schema, constraints, indexes, first migration).
 
 ## Done since the last gate
+
+- **T1.2 round 1 review — Tech Lead PASS (`docs/reviews/T1.2-r1.md` on `docs/t1.2-fr-traceability`):**
+  - Independent OpenAPI/PRD/API-CONTRACT cross-check verified all 24 operations across 18 paths (0 missing/extra, 0 `operationId`/auth/admin mismatches), all 15 PRD FRs (`FR-01`–`FR-15`) with exact AC ranges, all 11 strict JSON write operations matching `FR-15` AC2 verbatim, `GET /api/v1/health` NFR liveness exception, `FR-11`/`FR-14` client/static-only notes, `NotificationQueueMessage` (`{ outbox_id }`), and 0 primary/reverse table asymmetries.
+  - Logged 4 non-blocking Minors: `S-04`/`S-05` tagging consistency in Table 1, omitted query string display on `/auth/{provider}/callback`, secondary-note asymmetry between `POST /api/v1/worlds/{id}/trackers` and `FR-13`, and `FR-15` AC1/primary-column placement note for `POST /api/v1/push/subscriptions`.
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Ready to merge.
+
+- **T1.2 complete — Architect (`docs/t1.2-fr-traceability`, ready for Tech Lead review):**
+  - Finalized `docs/API-CONTRACT.md` endpoint section against `packages/contract/openapi/openapi.json` (OpenAPI 3.1.0, 18 paths, 24 operations, full `/api/v1` paths, exact `operationId`s, and auth requirements).
+  - Added bidirectional traceability tables:
+    - **Endpoint → FR**: all 24 OpenAPI operations mapped (23 to FRs; `GET /api/v1/health` explicitly marked as `NFR-01, NFR-07, NFR-08` operational liveness exception).
+    - **FR → Endpoints**: all 15 PRD FRs (`FR-01`–`FR-15`) mapped (13 backed directly by `/api/v1` endpoints; `FR-11` PWA and `FR-14` About/credits/privacy explicitly documented as client/static-only with no dedicated API route).
+  - Documented internal async contract `NotificationQueueMessage` (`{ outbox_id }`, D-025) supporting `FR-09` AC2–AC4, `NFR-01`, and `NFR-07`.
+  - Noted non-blocking observation for Designer/Tech Lead: v1 exposes `POST /api/v1/push/subscriptions` and `DELETE /api/v1/push/subscriptions/{id}` without a `GET` list endpoint (client stores returned `id`; revisit in Phase 1/4 if Settings `S-07` needs cross-reload subscription management after storage clear).
+  - Verified symmetrically via Node cross-check script (`specOpCount: 24`, `docOpCount: 24`, `writeOpCount: 11`, `prdFrCount: 15`, `docFrCount: 15`, zero missing/extra/mismatched/ghost entries) and `pnpm run check`.
 
 - **T1.1 round 2 review — Tech Lead PASS (`docs/reviews/T1.1-r2.md` on `feat/t1.1-contract-openapi`):**
   - Verified all 9 round 1 findings resolved: Major #1 (flat `AdminCatalogItem`), Major #2 (`NullableUlid` / `NullableEpochSeconds` removing contradictory `allOf` refs), and Minors #3–#9 (`NullableTrackerLabel`, `"MYFARM1"` example, PATCH undefined-only rejection + `minProperties: 1`, `PUSH_KEY_PATTERN`, `AVATAR_URL_MAX_LENGTH`, `./openapi-builder` subpath off root barrel, OpenAPI 3.1 structural test guards).
