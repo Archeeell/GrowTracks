@@ -3,7 +3,7 @@
   "phase": 1,
   "task": "T1.6",
   "role": "designer",
-  "stage": "in_progress",
+  "stage": "in_review",
   "round": 0,
   "branch": "docs/t1.6-screen-specs",
   "baseCommit": "4cd8f10c8bfa093ab5cb25333b53468ce4e184b9",
