@@ -5,13 +5,13 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Designer (**T1.6** complete).
-- **Branch:** `docs/t1.6-screen-specs`
-- **Last session summary:** Completed **T1.6** (Designer) on branch `docs/t1.6-screen-specs` (commit `790ee95`, base `4cd8f10`). Added comprehensive specifications for all 11 screens (S-01 to S-11) with states, copy (EN), and interactions. Expanded 9 flows (F-01 to F-09) with happy paths and error paths covering all PRD ACs. Defined complete token specifications (color roles for light/dark themes, type scale, spacing, radii, shadows, transitions). Added accessibility guidelines (WCAG 2.2 AA, keyboard navigation, screen readers, touch targets). Settled O-010 as D-027: dark mode ships in MVP with themable tokens. Completion criterion met: "Each row has states, copy (EN), status `Spec` or beyond" — all 11 screens in inventory have status `Spec` with detailed specifications in `docs/DESIGN.md`. All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build). Ready for Tech Lead review.
+- **Last role:** Tech Lead (**T1.6** review PASS, merged into `main`).
+- **Branch:** `main`
+- **Last session summary:** Completed **T1.6 round 1 review** (Tech Lead) on branch `docs/t1.6-screen-specs` (commits `4cd8f10..790ee95`). Verified completion criterion met: all 11 screens have status `Spec` with complete state/copy/interaction specifications in `docs/DESIGN.md`. Verified PRD traceability (FR-01 through FR-15 covered through screen specs and 9 expanded flows with error paths). Verified token specifications complete for Figma extraction (color roles for light/dark themes, type scale, spacing, radii, shadows, transitions, touch targets, breakpoints). Verified accessibility guidelines meet NFR-04 (WCAG 2.2 AA with 6-item testing checklist). Verified O-010 properly settled as D-027 (dark mode ships in MVP with themable tokens, documented in DECISIONS.md). **Verdict: PASS (1 Minor carry-forward for Frontend).** Minor #1: S-08 trigger on first tracker creation documented in F-01 flow but not explicitly in S-02/S-03 interaction sections (non-blocking, inferrable). Merged into `main` at commit `07de087`. Advanced `docs/state.json` to T1.7.
 
 ## Next task
 
-**Tech Lead** (via `/next-task`): review **T1.6** on branch `docs/t1.6-screen-specs` (commit `790ee95`, base `4cd8f10`). Check: (1) all 11 screens have complete state/copy/interaction specs, (2) flows traceable to PRD ACs with error paths, (3) token specifications complete for Figma extraction, (4) accessibility guidelines meet NFR-04, (5) O-010 properly settled as D-027. If PASS: orchestrator merges into `main`, updates `docs/state.json` to advance to T1.7.
+**Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
 
 ## Done since the last gate
 
