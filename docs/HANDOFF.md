@@ -5,16 +5,22 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Architect (T1.1 round 1 rework complete — ready for round 2 Tech Lead review).
+- **Last role:** Tech Lead (T1.1 round 2 review **PASS** — ready to merge).
 - **Branch:** `feat/t1.1-contract-openapi`
-- **Last session summary:** Fixed **all 9 findings** (Majors #1–#2 and Minors #3–#9) from `docs/reviews/T1.1-r1.md` inside `packages/contract/**`, regenerated `packages/contract/openapi/openapi.json` (18 paths, 24 operations, 48 component schemas), updated `CHANGELOG.md`, and verified `pnpm run check` green (Prettier, ESLint, `tsc` across all 5 workspaces, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Ready for Tech Lead round 2 review.
+- **Last session summary:** Completed Tech Lead round 2 review of **T1.1** (`docs/reviews/T1.1-r2.md`) against `a402e46bcdfcdce4c62a54bf8c55a89a95fdf916..d694c07` (ignoring orchestrator `docs/state.json`-only commits). All 9 round 1 findings (Majors #1–#2 and Minors #3–#9) verified fixed. Independent OpenAPI 3.1.0 audit clean (18 paths, 24 operations, 48 component schemas, 204 `$ref`s, 0 broken refs, 0 `allOf`, 0 example-vs-constraint mismatches). `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build) and `pnpm audit --audit-level=high` clean. Verdict: **PASS** (3 non-blocking Minors noted).
 
 ## Next task
 
-1. **Tech Lead round 2 review** on **T1.1** (`feat/t1.1-contract-openapi`): verify fixes for Majors #1–#2 and Minors #3–#9 from `docs/reviews/T1.1-r1.md`.
-2. After T1.1 PASS and merge, proceed to **T1.2** (Architect — FR ↔ endpoints traceability table in `docs/API-CONTRACT.md`).
+1. **Merge** `feat/t1.1-contract-openapi` into `main` (human/orchestrator step; do not push from subagent).
+2. Proceed to **T1.2** (Architect — FR ↔ endpoints traceability table in `docs/API-CONTRACT.md`).
 
 ## Done since the last gate
+
+- **T1.1 round 2 review — Tech Lead PASS (`docs/reviews/T1.1-r2.md` on `feat/t1.1-contract-openapi`):**
+  - Verified all 9 round 1 findings resolved: Major #1 (flat `AdminCatalogItem`), Major #2 (`NullableUlid` / `NullableEpochSeconds` removing contradictory `allOf` refs), and Minors #3–#9 (`NullableTrackerLabel`, `"MYFARM1"` example, PATCH undefined-only rejection + `minProperties: 1`, `PUSH_KEY_PATTERN`, `AVATAR_URL_MAX_LENGTH`, `./openapi-builder` subpath off root barrel, OpenAPI 3.1 structural test guards).
+  - Independent OpenAPI audit: 18 paths, 24 operations, 48 schemas, 204 `$ref`s, 0 broken refs, 0 `allOf`, 0 example-vs-constraint mismatches.
+  - Logged 3 non-blocking Minors: `schemas.ts` runtime import of `extendZodWithOpenApi` (verify `apps/web` bundle in Phase 3 for `NFR-05`), `NullableTrackerLabel` example consistency, and decoded byte-length check for `p256dh`/`auth` in Phase 4 `apps/api`.
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build) and `pnpm audit --audit-level=high` clean. Ready to merge.
 
 - **T1.1 round 1 rework complete — Architect (`feat/t1.1-contract-openapi`, ready for Tech Lead round 2 review):**
   - **Major #1:** Flattened `AdminCatalogItemSchema` with `z.strictObject({ ...CatalogItemSchema.shape, ... })` so `additionalProperties: false` sits alongside all properties with no `allOf` split.
