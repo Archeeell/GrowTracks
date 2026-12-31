@@ -5,15 +5,26 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Database (**T1.5** complete — ready for Tech Lead review).
+- **Last role:** Tech Lead (**T1.5** round 1 review **REWORK** — 1 Blocker).
 - **Branch:** `feat/t1.5-catalog-seed`
-- **Last session summary:** Completed **T1.5** (Database — catalog import tool and seed pipeline) on branch `feat/t1.5-catalog-seed` (commit `d6da976`). Implemented idempotent seed pipeline using `INSERT OR IGNORE` via wrangler d1 execute, catalog-import tool (JSON format placeholder until person confirms items.dat binary format per O-003), stub providers file, and seed validation tests. Verified completion criterion: seeded twice (4 items both runs), second run changed nothing. All checks green: Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build.
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.5** (`docs/reviews/T1.5-r1.md`) against base commit `2e19afcf..d6da976` on branch `feat/t1.5-catalog-seed`. Verdict: **REWORK** (1 Blocker, 5 Minors). **Blocker #1**: Database role edited `docs/state.json` (commits `78e97c8`, `35f351f`), which is owned exclusively by the orchestrator per AGENTS.md. Required change: revert state.json to base commit state, remove those commits from branch history. Implementation work (seed pipeline, catalog import tool, tests, docs) is solid and meets completion criterion ("seed twice, second run changes nothing" verified). All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
 
 ## Next task
 
-**Tech Lead** review of **T1.5** on branch `feat/t1.5-catalog-seed` (commit `d6da976`).
+**Database** rework of **T1.5** on branch `feat/t1.5-catalog-seed`: revert `docs/state.json` changes (remove commits `78e97c8`, `35f351f`), then request Tech Lead round 2 review.
 
 ## Done since the last gate
+
+- **T1.5 round 1 review — Tech Lead REWORK (`docs/reviews/T1.5-r1.md` on `feat/t1.5-catalog-seed`):**
+  - Reviewed Database implementation against base commit `2e19afcf..d6da976` (10 files changed: seed pipeline, catalog import tool, seed data, tests, docs, pnpm-lock.yaml).
+  - **Verdict: REWORK (1 Blocker, 5 Minors).**
+  - **Blocker #1**: Database role edited `docs/state.json` (commits `78e97c8`, `35f351f`), which is exclusively owned by the orchestrator per AGENTS.md. Required change: revert state.json to base commit state and remove those commits from branch history.
+  - Verified completion criterion met: "Seed twice, second run changes nothing" confirmed per HANDOFF.md (first run: 4 items inserted; second run: 4 items total, 0 inserted via `INSERT OR IGNORE`).
+  - Verified implementation quality: idempotent seed pipeline (`packages/db/src/seed.ts`) with Windows-compatible `wrangler d1 execute --file`, catalog import tool with JSON placeholder (pending O-003), stub providers file, 13 seed validation tests, documentation (`tools/catalog-import/README.md`), `tsx@4.19.2` dev dependency (MIT).
+  - Verified cleared sources only: `local-itemsdat` and `wiki` per DATA-SOURCES.md.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build) and `pnpm audit --audit-level=high` exit 0 (2 moderate in `drizzle-kit` transitive, acceptable per T1.3-r1.md).
+  - Logged 5 non-blocking Minors: seed script string interpolation (acceptable for offline tool), non-spec-compliant ULID generation (documented as temporary), no `SELECT changes()` logging (optional), README.md wording improvement (optional), `better-sqlite3` deprecation warning in transitive dep (acceptable dev-only).
+  - Next: Database reverts state.json, Tech Lead round 2 review.
 
 - **T1.5 complete — Database (`feat/t1.5-catalog-seed`, commit `d6da976`, ready for Tech Lead review):**
   - Implemented **catalog import tool** (`tools/catalog-import/src/index.ts`) for extracting farmables from items.dat. Currently accepts JSON format placeholder (`[{"id": 1, "name": "Dirt Seed", "growTime": 31}, ...]`) until person confirms binary format details (O-003). Validates duration bounds (31-31536000 s per D-022), name length (1-80 chars), filters non-farmable items, sorts alphabetically, and tags all entries with `source: "local-itemsdat"` (cleared per DATA-SOURCES.md).
