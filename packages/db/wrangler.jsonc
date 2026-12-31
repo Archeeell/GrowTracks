@@ -1,0 +1,15 @@
+// Local Wrangler config for database migrations inside packages/db.
+// Keeps apps/api/wrangler.jsonc outside Database role ownership (see docs/HANDOFF.md
+// note for DevOps/Backend to set migrations_dir: "../../packages/db/migrations").
+{
+  "name": "growtracks-db-migrations",
+  "compatibility_date": "2026-12-27",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "growtracks-db-local",
+      "database_id": "local",
+      "migrations_dir": "migrations",
+    },
+  ],
+}
