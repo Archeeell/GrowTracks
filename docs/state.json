@@ -3,11 +3,11 @@
   "phase": 1,
   "task": "T1.1",
   "role": "architect",
-  "stage": "in_review",
-  "round": 1,
+  "stage": "awaiting_merge",
+  "round": 2,
   "branch": "feat/t1.1-contract-openapi",
   "baseCommit": "a402e46bcdfcdce4c62a54bf8c55a89a95fdf916",
-  "lastVerdict": "REWORK",
+  "lastVerdict": "PASS",
   "gate": false,
   "note": null
 }
