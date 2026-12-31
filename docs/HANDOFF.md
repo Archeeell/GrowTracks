@@ -4,21 +4,29 @@ The last agent session updates this file before it ends. The next session, in an
 
 ## Current state
 
-- **Phase:** 0 (Foundation and Spike), **COMPLETE** ✅ (awaiting human gate approval).
-- **Last role:** Tech Lead (T0.7 — Phase 0 exit gate review).
-- **Branch:** `docs/t0.7-phase0-exit`
-- **Last session summary:** Completed **T0.7 Phase 0 exit gate review**. Verified all 9 exit criteria against evidence: CI green (run #52910902166), Spike 0 verdict recorded (PASS via Queue), O-001/O-002/O-004/O-005/O-007/O-008 all closed as D-021/D-022/D-025/D-024/D-026/D-023, free-tier table re-verified 2026-12-30. **Gate verdict: PASS** (`docs/reviews/T0.7-gate.md`). Updated `docs/ROADMAP.md` Phase 0 status to Complete.
+- **Phase:** 1 (Contract, data, catalog).
+- **Last role:** Architect (T1.1 — Zod schemas, `limits.ts`, OpenAPI 3.1, and schema-derived mocks).
+- **Branch:** `feat/t1.1-contract-openapi`
+- **Last session summary:** Completed **T1.1** in `packages/contract`: added `@asteasolutions/zod-to-openapi@9.3.0` (exact pin per D-026), extended `limits.ts` with catalog/profile/push/epoch bounds, created `schemas.ts` covering all 24 planned `/api/v1` endpoints + error envelope + internal ID-only `NotificationQueueMessage`, added `openapi.ts` + `generate-openapi.ts` to produce `packages/contract/openapi/openapi.json` (OpenAPI 3.1.0, 18 paths, 24 ops, 46 schemas), added schema-validated deterministic fixtures in `mocks.ts`, added contract unit tests in `contract.test.ts`, and logged the contract change in `CHANGELOG.md`. `pnpm run check` passes cleanly (format, lint, typecheck, 12/12 tests, build/OpenAPI generation).
 
 ## Next task
 
-**Human gate approval required.** Phase 0 is complete pending your approval:
-
-1. **Review the gate summary** in `docs/reviews/T0.7-gate.md` (Indonesian summary included)
-2. **Merge** `docs/t0.7-phase0-exit` into `main` and push to `origin/main`
-3. **Approve Phase 0 gate** to proceed to Phase 1, or send it back for rework
-4. After approval: Begin **Phase 1 (Contract, data, catalog)** starting with **T1.1 (PM)** — resolve remaining data source questions or start contract definition
+1. **Tech Lead review** of **T1.1** on branch `feat/t1.1-contract-openapi`.
+2. After T1.1 PASS and merge, proceed to **T1.2** (Architect — FR ↔ endpoints traceability table in `docs/API-CONTRACT.md`).
 
 ## Done since the last gate
+
+- **T1.1 complete — Architect (`feat/t1.1-contract-openapi`, ready for Tech Lead review):**
+  - Added `@asteasolutions/zod-to-openapi@9.3.0` (exact pin, MIT, Zod v4 compatible, D-026) to `packages/contract`.
+  - Extended `packages/contract/src/limits.ts`: `CATALOG_NAME_MIN_LENGTH`, `CATALOG_NAME_MAX_LENGTH`, `CATALOG_SEARCH_MAX_LENGTH`, `CATALOG_SOURCE_MAX_LENGTH`, `DISPLAY_NAME_MAX_LENGTH`, `PUSH_ENDPOINT_MAX_LENGTH`, `PUSH_KEY_MIN_LENGTH`, `PUSH_KEY_MAX_LENGTH`, `EPOCH_SECONDS_MIN`.
+  - Added `packages/contract/src/schemas.ts`: strict Zod v4 schemas rejecting unknown fields on writes, world name trim/uppercase normalization (`D-021`), duration bounds (`D-022`), HTTPS-only push endpoint validation (`S-11`), error envelope (`API-CONTRACT.md`), and internal ID-only `NotificationQueueMessage` (`D-025`).
+  - Added `packages/contract/src/openapi.ts`, `packages/contract/src/generate-openapi.ts`, and `packages/contract/tsconfig.build.json`; generated `packages/contract/openapi/openapi.json` (OpenAPI 3.1.0, 18 paths, 24 operations, 46 component schemas, `sessionCookie` security scheme `__Host-gt_session`).
+  - Added `packages/contract/src/mocks.ts` with schema-parsed deterministic fixtures exported via `@growtracks/contract` and `@growtracks/contract/mocks`.
+  - Added `packages/contract/src/contract.test.ts` verifying normalization, unknown-field rejection, bounds, HTTPS push validation, ID-only queue payload, mock validity, and generated OpenAPI freshness.
+  - Wired `generate:openapi` and `build` scripts in `packages/contract/package.json` (formats `openapi/openapi.json` via Prettier so `pnpm run check` is idempotent).
+  - Updated `CHANGELOG.md` under `### Contract` (`D-013`).
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc` across all 5 workspaces, Vitest 2 files / 12 tests, `generate:openapi` build).
+
 
 - **T0.7 complete — Phase 0 Exit Gate Review — Tech Lead PASS (`docs/reviews/T0.7-gate.md` on branch `docs/t0.7-phase0-exit`):**
   - Verified all 9 Phase 0 exit criteria from `docs/ROADMAP.md:18` against concrete evidence.

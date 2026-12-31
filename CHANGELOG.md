@@ -22,3 +22,10 @@ All notable changes to this project are recorded here. Format: [Keep a Changelog
   - Changed `SEND_BATCH` from `25` to `1` (maps to Queue consumer `max_batch_size = 1` to stay strictly ≤ 10 ms Free CPU).
   - Added `OUTBOX_LEASE_SECONDS = 120` (re-enqueue lease preventing duplicate in-flight delivery).
   - Added `OUTBOX_MAX_ATTEMPTS = 3` (app-level outbox retry cap per NFR-07).
+- Implemented full v1 contract schemas, generated OpenAPI 3.1, and schema-derived mocks in `packages/contract` (T1.1, D-013, D-026):
+  - Added `@asteasolutions/zod-to-openapi@9.3.0` (exact pin, MIT, Zod v4 compatible) to `packages/contract`.
+  - Extended `packages/contract/src/limits.ts` with catalog, display name, push subscription, and epoch-seconds bounds (`CATALOG_NAME_MIN_LENGTH = 1`, `CATALOG_NAME_MAX_LENGTH = 80`, `CATALOG_SEARCH_MAX_LENGTH = 60`, `CATALOG_SOURCE_MAX_LENGTH = 64`, `DISPLAY_NAME_MAX_LENGTH = 100`, `PUSH_ENDPOINT_MAX_LENGTH = 2048`, `PUSH_KEY_MIN_LENGTH = 16`, `PUSH_KEY_MAX_LENGTH = 256`, `EPOCH_SECONDS_MIN = 0`).
+  - Added `packages/contract/src/schemas.ts` covering all 24 planned `/api/v1` endpoints, error envelope, strict write schemas (unknown fields rejected), HTTPS-only push endpoint validation, and internal ID-only `NotificationQueueMessage`.
+  - Added `packages/contract/src/openapi.ts`, `packages/contract/src/generate-openapi.ts`, and generated `packages/contract/openapi/openapi.json` (OpenAPI 3.1.0, 18 paths, 24 operations, 46 component schemas).
+  - Added `packages/contract/src/mocks.ts` with schema-validated deterministic mock fixtures exported from `@growtracks/contract` and `@growtracks/contract/mocks`.
+  - Added `packages/contract/src/contract.test.ts` verifying normalization, strict unknown-field rejection, bounds, HTTPS push URLs, ID-only queue messages, mock validity, and OpenAPI freshness.
