@@ -5,15 +5,25 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Database (**T1.5** rework complete, ready for Tech Lead round 2 review).
+- **Last role:** Tech Lead (**T1.5** round 2 review **PASS**).
 - **Branch:** `feat/t1.5-catalog-seed`
-- **Last session summary:** Completed **T1.5** rework on branch `feat/t1.5-catalog-seed` (commit `5280b09`). Fixed **Blocker #1** from round 1 review: reverted `docs/state.json` to base commit state (orchestrator-only file per AGENTS.md). Implementation work unchanged (seed pipeline, catalog import tool, seed data, tests, docs remain solid). Completion criterion still met: "Seed twice, second run changes nothing" (first run: 4 items inserted; second run: 4 items total, 0 inserted via `INSERT OR IGNORE`). All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
+- **Last session summary:** Completed Tech Lead round 2 review of **T1.5** (`docs/reviews/T1.5-r2.md`) on branch `feat/t1.5-catalog-seed` (commit `8e993e0`, base `2e19afcf`). Verdict: **PASS**. Blocker #1 from round 1 resolved: `docs/state.json` successfully reverted to base commit state in commit `5280b09` (orchestrator-only file per AGENTS.md). Implementation work unchanged and solid (seed pipeline, catalog import tool, seed data, 13 validation tests, docs). Completion criterion met: "Seed twice, second run changes nothing" verified. All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build). Ready to merge into `main`.
 
 ## Next task
 
-**Tech Lead** round 2 review of **T1.5** on branch `feat/t1.5-catalog-seed`: verify Blocker #1 fixed (state.json reverted to base commit `2e19afcf`).
+**Orchestrator** (via `/next-task`): merge `feat/t1.5-catalog-seed` into `main`, update `docs/state.json` to advance to T1.6, push to remote.
 
 ## Done since the last gate
+
+- **T1.5 round 2 review — Tech Lead PASS (`docs/reviews/T1.5-r2.md` on `feat/t1.5-catalog-seed`):**
+  - Reviewed Database rework against base commit `2e19afcf..8e993e0` on branch `feat/t1.5-catalog-seed` (commit `8e993e0`).
+  - **Verdict: PASS (0 Blockers, 0 Majors, 0 Minors).**
+  - Verified **Blocker #1 resolved**: `docs/state.json` reverted to base commit state in commit `5280b09` (orchestrator-only file per AGENTS.md). Confirmed via `git diff 2e19afcf..HEAD -- docs/state.json` returns empty.
+  - Verified implementation work unchanged from round 1 commit `d6da976`: idempotent seed pipeline, catalog import tool, seed data, 13 validation tests, documentation.
+  - Verified completion criterion still met: "Seed twice, second run changes nothing" (first run: 4 items inserted; second run: 0 inserted via `INSERT OR IGNORE`).
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
+  - Round 1 Minors carry-forward documented as acceptable/optional (string interpolation for offline tool, temporary ULID, optional logging, README wording, dev-only dep warning).
+  - Ready to merge into `main`.
 
 - **T1.5 rework complete — Database (`feat/t1.5-catalog-seed`, commit `5280b09`, ready for Tech Lead round 2 review):**
   - Fixed **Blocker #1** from round 1 review: reverted `docs/state.json` to base commit `2e19afcf` state. File now matches orchestrator-only ownership per AGENTS.md.
