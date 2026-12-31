@@ -3,11 +3,11 @@
   "phase": 1,
   "task": "T1.4",
   "role": "product-manager",
-  "stage": "ready",
-  "round": 0,
-  "branch": null,
-  "baseCommit": null,
-  "lastVerdict": null,
+  "stage": "awaiting_merge",
+  "round": 1,
+  "branch": "docs/t1.4-data-sources",
+  "baseCommit": "9c84b1b60be82511e0e6b3dea9265c69a8bb75d0",
+  "lastVerdict": "PASS",
   "gate": false,
   "note": null
 }

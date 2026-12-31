@@ -5,16 +5,34 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (**T1.3** round 1 review **PASS** — ready to merge).
-- **Branch:** `feat/t1.3-drizzle-schema`
-- **Last session summary:** Completed Tech Lead round 1 review of **T1.3** (`docs/reviews/T1.3-r1.md`) against `95c2b647964dd100de4aa048c0e17aa2dd23c283..371dae4` (ignoring orchestrator `docs/state.json`-only commits). Verified `pnpm --filter @growtracks/db run db:migrate:local` ×2 (27 commands OK, then `No migrations to apply!`), `drizzle-kit check`, `pnpm run check` (Prettier, ESLint, `tsc`, Vitest 3/3 files & 24/24 tests, `packages/contract` build), `pnpm audit --audit-level=high` (exit 0; 1 moderate dev-only `esbuild` advisory via `drizzle-kit`), full 8-table/column/FK/15-index parity against `docs/DATABASE.md` and `docs/ARCHITECTURE.md` §4B (including T0.5 per-device `notification_outbox`), and Context7 Node 22.x `node:sqlite` unflagged version (`v22.13.0`). Verdict: **PASS** (0 Blockers, 0 Majors, 8 non-blocking Minors noted).
+- **Last role:** Tech Lead (**T1.4** round 1 review **PASS** — ready to merge).
+- **Branch:** `docs/t1.4-data-sources`
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.4** (`docs/reviews/T1.4-r1.md`) against `9c84b1b60be82511e0e6b3dea9265c69a8bb75d0..HEAD` on branch `docs/t1.4-data-sources`. Verified task completion criterion met: `local-itemsdat` and `wiki` both marked **Cleared** with licensing justification and bilingual attribution text; `community-db` marked optional validation source only. Fan-made disclaimer and credits text provided in EN/ID for About page (FR-14 AC1). Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 3/3 files & 24/24 tests, build). Verdict: **PASS** (0 Blockers, 0 Majors, 3 non-blocking Minors on documentation presentation).
 
 ## Next task
 
-1. **Merge** `feat/t1.3-drizzle-schema` into `main` (orchestrator/human step; subagent does not merge or push).
-2. After T1.3 merges, proceed to **T1.4** (PM — clear data sources, verify licenses, write credits text).
+1. **Merge** `docs/t1.4-data-sources` into `main` (orchestrator/human step; subagent does not merge or push).
+2. After T1.4 merges, proceed to **T1.5** (Database — catalog import tool and seed pipeline).
 
 ## Done since the last gate
+
+- **T1.4 round 1 review — Tech Lead PASS (`docs/reviews/T1.4-r1.md` on `docs/t1.4-data-sources`):**
+  - Verified task completion criterion met: `local-itemsdat` and `wiki` both marked **Cleared** with detailed licensing justification (Ubisoft FAQ 977 for item data, Fandom CC-BY-SA for factual information) and bilingual attribution text; `community-db` marked as optional validation source only.
+  - Verified fan-made disclaimer and credits text provided in EN/ID for About page (FR-14 AC1) with proper non-affiliation, non-commercial, manual-input-only statements and Ubisoft trademark/IP acknowledgment.
+  - Verified person action items appropriately noted: items.dat accessibility confirmation before Phase 1 seed (O-003 technical verification), optional community-db URL, optional Fandom licensing re-verification.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 3/3 files & 24/24 tests, build).
+  - Logged 3 non-blocking Minors: table cell density (acceptable), Indonesian translation quality (cannot verify; defer to bilingual reviewer if concerns arise), privacy notice correctly omitted (deferred to Phase 3 S-09 implementation).
+  - Ready to merge into `main`.
+
+- **T1.4 complete — PM (`docs/t1.4-data-sources`, ready for Tech Lead review):**
+  - Verified Ubisoft FAQ 977 (`https://ubisoft-mobile.helpshift.com/hc/en/26-growtopia/faq/977-ubisoft-has-the-legal-rights-to-every-single-part-of-growtopia/`, retrieved 2026-12-31) allows non-commercial companion apps with proper credit. Growtopia is a registered trademark of Ubisoft; all game data, assets, and IP owned by Ubisoft.
+  - Marked `local-itemsdat` as **Cleared**: fits Ubisoft FAQ 977 terms for non-commercial helpful tools (companion apps). Only minimal derived facts (item ID, name, grow time, kind) are stored; no raw data redistribution. Person must confirm items.dat accessibility before Phase 1 seed.
+  - Marked `wiki` (Growtopia Fandom wiki `https://growtopia.fandom.com`) as **Cleared**: factual information only (duration formulas `r³ + 30r`, world name rules, provider cycle times) under presumed CC-BY-SA (standard Fandom license per `https://www.fandom.com/licensing`, retrieved 2026-12-27; licensing page inaccessible via WebFetch 2026-12-31). Used for facts cited in D-021 (world names), D-022 (duration bounds, formulas). Note: wiki item infoboxes disabled Feb 2025 per Ubisoft terms; grow-time figures must be cross-checked against `local-itemsdat` during Phase 1 seed (O-003).
+  - Marked `community-db` as optional validation source only (not needed; `local-itemsdat` is primary source). Can be used if person provides URL and confirmed license.
+  - Wrote complete **fan-made disclaimer** in EN/ID for About page (FR-14 AC1): states GrowTracks is not affiliated with/endorsed by Ubisoft or Growtopia; non-commercial fan project; manual timer input only; no game access/modification/automation.
+  - Wrote complete **credits text** in EN/ID for About page (S-09): Ubisoft trademark/ownership statement with FAQ 977 reference, Fandom wiki CC-BY-SA attribution for factual information, MIT license + GitHub link.
+  - **Completion criterion met:** Each used source (`local-itemsdat`, `wiki`) marked **Cleared** with attribution text ready for About page rendering (FR-14 AC1). O-003 person action noted: confirm items.dat accessibility before Phase 1 seed.
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 3/3 files & 24/24 tests, build).
 
 - **T1.3 round 1 review — Tech Lead PASS (`docs/reviews/T1.3-r1.md` on `feat/t1.3-drizzle-schema`):**
   - Independent verification confirmed all 8 tables, columns, defaults, FKs (`ON DELETE CASCADE`, `ON DELETE RESTRICT`, `ON DELETE SET NULL`), CHECK constraints, 15 named indexes, T0.5 per-device `notification_outbox` carry-over, no `email` column (D-023), and mirrored contract limits match `docs/DATABASE.md` and `packages/db/src/schema.ts` with zero drift.
