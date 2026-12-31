@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "phase": 0,
-  "task": "T0.7",
-  "role": "tech-lead",
-  "stage": "awaiting_gate",
+  "phase": 1,
+  "task": "T1.1",
+  "role": "architect",
+  "stage": "in_progress",
   "round": 0,
-  "branch": "docs/t0.7-phase0-exit",
-  "baseCommit": "a2ba943a56317861d084191e65e85c51db9387b5",
+  "branch": "feat/t1.1-contract-openapi",
+  "baseCommit": "a402e46bcdfcdce4c62a54bf8c55a89a95fdf916",
   "lastVerdict": null,
-  "gate": true,
+  "gate": false,
   "note": null
 }
