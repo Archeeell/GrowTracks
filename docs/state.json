@@ -1,13 +1,13 @@
 {
   "version": 1,
   "phase": 1,
-  "task": "T1.3",
-  "role": "database",
-  "stage": "awaiting_merge",
-  "round": 1,
-  "branch": "feat/t1.3-drizzle-schema",
-  "baseCommit": "95c2b647964dd100de4aa048c0e17aa2dd23c283",
-  "lastVerdict": "PASS",
+  "task": "T1.4",
+  "role": "product-manager",
+  "stage": "ready",
+  "round": 0,
+  "branch": null,
+  "baseCommit": null,
+  "lastVerdict": null,
   "gate": false,
   "note": null
 }
