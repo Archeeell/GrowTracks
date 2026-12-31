@@ -5,13 +5,14 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Tech Lead.
-- **Last session summary:** Completed **round 1 review of `fix/ci-e2e-job`** (**verdict: PASS**, `docs/reviews/fix-ci-e2e-job-r1.md`, **0 Blockers, 0 Majors, 3 Minors** non-blocking) and merged it into `main` (alongside previously merged **T0.6** at `c761235` with Minors #1–#6 fixed and **M-2** resolved: repo `public`, Secret Scanning/Push Protection/Dependabot enabled, `main` protected). Reconciled `docs/HANDOFF.md` during the merge commit so both T0.6 and `fix/ci-e2e-job` records are preserved. Ready for user to push `main` and proceed to **T0.7**.
+- **Last role:** Orchestrator setup + Tech Lead.
+- **Orchestration:** Level 1 orchestrator is configured on branch `chore/level1-orchestrator` (Claude Code and OpenCode). `docs/state.json` points at **T0.7 (tech-lead, gate)** with stage `ready`.
+- **Last session summary:** Added the Level 1 orchestrator role, state cursor, role wrappers, and `/next-task` commands for Claude Code and OpenCode. Earlier: completed **round 1 review of `fix/ci-e2e-job`** (**verdict: PASS**, `docs/reviews/fix-ci-e2e-job-r1.md`, **0 Blockers, 0 Majors, 3 Minors** non-blocking) and merged it into `main` (alongside previously merged **T0.6** at `c761235` with Minors #1-#6 fixed and **M-2** resolved: repo `public`, Secret Scanning/Push Protection/Dependabot enabled, `main` protected).
 
 ## Next task
 
-1. **User pushes `main`** to `origin/main` (`fix/ci-e2e-job` merged locally).
-2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
+1. **User merges** `chore/level1-orchestrator` (or runs `/next-task` from it) and pushes `main` to `origin/main`.
+2. **T0.7 (Tech Lead)** - Phase 0 exit review and gate summary, run through the Level 1 orchestrator (`/next-task`). It stops at the Phase 0 human gate.
 
 ## Done since the last gate
 

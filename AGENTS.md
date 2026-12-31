@@ -10,6 +10,8 @@ GrowTracks is a free, public PWA that tells Growtopia players when their farms a
 
 Ready to work when you can state: the active phase, your task ID, and that task's completion criterion.
 
+Exception: when the person runs `/next-task` or starts an orchestrator session, act as `.agents/roles/00-orchestrator.md` instead of taking an implementation role. The orchestrator runs one task per invocation and stops before merge.
+
 ## Where truth lives
 
 | Question | Authority |
@@ -28,6 +30,7 @@ Ready to work when you can state: the active phase, your task ID, and that task'
 | Terms | `docs/GLOSSARY.md` |
 | Data sources and attribution | `docs/DATA-SOURCES.md` |
 | Bugs | `docs/BUGS.md` |
+| Orchestrator cursor (Level 1) | `docs/state.json` |
 
 When two documents disagree, the earlier of this order wins: PRD → contract → ARCHITECTURE → DESIGN (visuals: Figma). Record the conflict in HANDOFF.
 
@@ -46,6 +49,7 @@ Decisions in `docs/DECISIONS.md` are settled. To change one, add it under "Propo
 ## Working agreements
 
 - One task per session. Split anything that will not finish in one.
+- Level 1 orchestration: `/next-task` runs one task through its role subagent(s) and the Tech Lead review loop, then stops before merge. The person merges/pushes `main`; running `/next-task` again advances to the next task. Only the orchestrator edits `docs/state.json`; role subagents never merge or push.
 - Branch `type/short-name`. Conventional Commits. Merge only after a Tech Lead PASS.
 - Run the repo's `check` script before requesting review. `package.json` scripts are the authority on commands.
 - Write code, docs, and commits in English. Answer the person in Indonesian.
@@ -54,4 +58,4 @@ Decisions in `docs/DECISIONS.md` are settled. To change one, add it under "Propo
 
 ## Review loop
 
-Implementer requests review → Tech Lead returns PASS or REWORK with numbered findings → implementer fixes every Blocker and Major → re-review. After three REWORK rounds on one task, escalate to the person. Details: `.agents/README.md`.
+Implementer requests review → Tech Lead returns PASS or REWORK with numbered findings → implementer fixes every Blocker and Major → re-review. After three REWORK rounds on one task, escalate to the person. `/next-task` automates this loop inside one run; manual sessions follow the same rule. Details: `.agents/README.md`.

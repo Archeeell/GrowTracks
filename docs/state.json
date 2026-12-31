@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "phase": 0,
+  "task": "T0.7",
+  "role": "tech-lead",
+  "stage": "ready",
+  "round": 0,
+  "branch": null,
+  "baseCommit": null,
+  "lastVerdict": null,
+  "gate": true,
+  "note": null
+}
