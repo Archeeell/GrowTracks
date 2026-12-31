@@ -5,16 +5,21 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Architect (**T1.2** complete — ready for Tech Lead review).
+- **Last role:** Tech Lead (**T1.2** round 1 review **PASS** — ready to merge).
 - **Branch:** `docs/t1.2-fr-traceability`
-- **Last session summary:** Completed **T1.2** in `docs/API-CONTRACT.md`: replaced the draft endpoint plan with finalized v1 endpoint reference and bidirectional traceability tables (**Endpoint → FR** and **FR → Endpoints**) reconciled against `packages/contract/openapi/openapi.json` (24 operations across 18 paths, all 11 JSON write operations under `FR-15` AC2, `GET /api/v1/health` documented as NFR operational liveness exception, `NotificationQueueMessage` documented as internal async contract for `FR-09` AC2–AC4) and `docs/PRD.md` (`FR-01`–`FR-15`; `FR-11` PWA and `FR-14` About/credits/privacy documented as client/static-only). Programmatic cross-check and `pnpm run check` green.
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.2** (`docs/reviews/T1.2-r1.md`) against `50ae20b94a412c925fc913f55dc8bf1df6479004..3e70d6b` (ignoring orchestrator `docs/state.json`-only commits). Independent programmatic cross-check verified 24/24 OpenAPI operations, 15/15 PRD FRs with exact AC ranges, 11/11 strict JSON write ops under `FR-15` AC2, `GET /api/v1/health` NFR exception, `NotificationQueueMessage`, and primary/reverse table symmetry (0 mismatches). `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Verdict: **PASS** (4 non-blocking Minors noted).
 
 ## Next task
 
-1. **Tech Lead review** of **T1.2** (`docs/t1.2-fr-traceability`).
-2. After merge, proceed to **T1.3** (Database — Drizzle schema, constraints, indexes, first migration).
+1. **Merge** `docs/t1.2-fr-traceability` into `main` (orchestrator/human step; subagent does not merge or push).
+2. Proceed to **T1.3** (Database — Drizzle schema, constraints, indexes, first migration).
 
 ## Done since the last gate
+
+- **T1.2 round 1 review — Tech Lead PASS (`docs/reviews/T1.2-r1.md` on `docs/t1.2-fr-traceability`):**
+  - Independent OpenAPI/PRD/API-CONTRACT cross-check verified all 24 operations across 18 paths (0 missing/extra, 0 `operationId`/auth/admin mismatches), all 15 PRD FRs (`FR-01`–`FR-15`) with exact AC ranges, all 11 strict JSON write operations matching `FR-15` AC2 verbatim, `GET /api/v1/health` NFR liveness exception, `FR-11`/`FR-14` client/static-only notes, `NotificationQueueMessage` (`{ outbox_id }`), and 0 primary/reverse table asymmetries.
+  - Logged 4 non-blocking Minors: `S-04`/`S-05` tagging consistency in Table 1, omitted query string display on `/auth/{provider}/callback`, secondary-note asymmetry between `POST /api/v1/worlds/{id}/trackers` and `FR-13`, and `FR-15` AC1/primary-column placement note for `POST /api/v1/push/subscriptions`.
+  - Verified `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 2/2 files & 13/13 tests, `generate:openapi` build). Ready to merge.
 
 - **T1.2 complete — Architect (`docs/t1.2-fr-traceability`, ready for Tech Lead review):**
   - Finalized `docs/API-CONTRACT.md` endpoint section against `packages/contract/openapi/openapi.json` (OpenAPI 3.1.0, 18 paths, 24 operations, full `/api/v1` paths, exact `operationId`s, and auth requirements).
