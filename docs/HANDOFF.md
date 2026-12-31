@@ -5,15 +5,24 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 0 (Foundation and Spike), in progress.
-- **Last role:** Security.
-- **Last session summary:** Completed **T0.6 (Security review of scaffold, CI, secret scanning, audit, and headers plan)** on branch `docs/t0.6-security-review`. Verdict: **PASS with findings** (**0 Critical, 0 High**, 3 Medium, 5 Low) recorded in `docs/reviews/T0.6-security.md`. Added concrete **Headers implementation plan (S-08)** to `docs/SECURITY.md`. Read `pnpm audit` (root + `spikes/push` — 0 vulnerabilities), inspected live GitHub Actions run `52777002156` (Check + Gitleaks logs), scanned git history for leaked secrets (clean), and checked GitHub repo settings (`visibility: private`, no branch protection on `main`). `pnpm run check` green. Ready for **Tech Lead review of T0.6** and **T0.7 (Phase 0 exit review)**.
+- **Last role:** DevOps.
+- **Last session summary:** Removed the broken `e2e` job from `.github/workflows/ci.yml` on branch `fix/ci-e2e-job` (stacked on `docs/t0.6-security-review`) addressing T0.6 finding **L-2**: the condition relied on `github.event.pull_request.files` (unavailable in the standard `pull_request` payload), and neither a `test:e2e` script nor a Playwright dependency exists yet. The `e2e` job must be restored in the phase that adds E2E tests (see conflict note on `T2.9` vs Phase 3 below). Kept `T0.7` as the next task. `pnpm run check` green.
 
 ## Next task
 
-1. **Tech Lead review of T0.6** (`docs/t0.6-security-review`) & merge to `main`.
+1. **Tech Lead review of T0.6** (`docs/t0.6-security-review`) and `fix/ci-e2e-job` & merge to `main` (pending user approval).
 2. **T0.7 (Tech Lead)** — Phase 0 exit review and gate summary.
 
 ## Done since the last gate
+
+- **DevOps CI cleanup (`fix/ci-e2e-job`, awaiting Tech Lead review & user approval to merge):**
+  - Removed only the `e2e` job from `.github/workflows/ci.yml` (T0.6 **L-2**): verified `github.event.pull_request.files.*.filename` condition is invalid on standard `pull_request` payloads, no `test:e2e` script exists in any `package.json`, and no Playwright dependency is installed.
+  - **Must return:** restore the `e2e` CI job in the phase that adds Playwright E2E tests, using a valid trigger (`paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`) instead of `github.event.pull_request.files`.
+  - **Doc conflicts flagged (not edited):**
+    - `docs/DEVOPS.md:32` still states *"E2E runs on PRs touching `apps/` and always at phase exits."*
+    - `docs/tasks/phase-2.md:17` (`T2.9`) expects E2E journeys 1, 2, 4 against the API to be *"Tests green in CI"* in **Phase 2**, while `tests/e2e/README.md:1`, `docs/ROADMAP.md:21`, `docs/reviews/T0.3-r1.md:22,36`, and `docs/reviews/T0.6-security.md:75` place Playwright E2E tests in **Phase 3** (and `docs/tasks/phase-4.md:14` `T4.6` adds journeys 3 and 5).
+    - `docs/TESTING.md:20,28` describes Playwright as the target E2E layer for the five journeys (DoD line 8 references `check`, so no immediate conflict).
+  - Kept `T0.7` as the next task. Other T0.6 CI findings (**M-1**, **L-1**, **L-3**, **L-4**) were intentionally left untouched.
 
 - **T0.6 complete (awaiting Tech Lead review) on branch `docs/t0.6-security-review`:**
   - Wrote full Phase 0 security review in `docs/reviews/T0.6-security.md` covering `SECURITY.md` S-01 to S-15, dependency audit, Gitleaks CI logs, git history scan, GitHub repo posture, `spikes/push/`, and abuse case schedule (**0 Critical, 0 High, 3 Medium, 5 Low**).
@@ -88,13 +97,14 @@ None.
 
 - **T0.6 Security review follow-ups (no Critical/High; full table in `docs/reviews/T0.6-security.md`):**
   - **Review request (Tech Lead):** Branch `docs/t0.6-security-review`; inspect `docs/reviews/T0.6-security.md`, `docs/SECURITY.md` (new `Headers implementation plan`), and `docs/HANDOFF.md`.
-  - **DevOps (Phase 1):** Address **M-1** (upgrade SHA-pinned `gitleaks-action` from `v8.16.1` to v8.2x+ and add `.gitleaks.toml` covering JWK `"d"` private keys / tokens + one-time full-history scan), **L-1** (Node 24 action bumps, `persist-credentials: false`, `concurrency` group), **L-2** (replace fragile `pull_request.files` E2E trigger before Phase 3), **L-3** (optional weekly `pnpm audit` schedule), **L-4** (SARIF artifact retention).
+  - **DevOps (Phase 1):** Address **M-1** (upgrade SHA-pinned `gitleaks-action` from `v8.16.1` to v8.2x+ and add `.gitleaks.toml` covering JWK `"d"` private keys / tokens + one-time full-history scan), **L-1** (Node 24 action bumps, `persist-credentials: false`, `concurrency` group), **L-3** (optional weekly `pnpm audit` schedule), **L-4** (SARIF artifact retention).
+  - **DevOps (when E2E tests are added — Phase 2 `T2.9` or Phase 3 `T3.8`, resolve conflict first):** Re-add the `e2e` job in `.github/workflows/ci.yml` once Playwright and `test:e2e` exist, fixing **L-2** with a valid trigger (`paths:` filter, `git diff --name-only`, or SHA-pinned `dorny/paths-filter`).
   - **Human + DevOps (Phase 0/1 gate):** Confirm **M-2** — GitHub repo is currently `visibility: private` (vs D-011 public repo) with `security_and_analysis: null` and no branch protection on `main`. Enable Secret Scanning/Push Protection, Dependabot alerts, and branch protection requiring `Check` + `Secret Scan`.
   - **Backend / Frontend (Phase 2–4):** Implement **M-3** (`docs/SECURITY.md` Headers implementation plan), enforce `__Host-` cookie prefix (S-02), and add **L-5** SSRF check (block localhost/private/link-local IPs even over `https:`) + field-allowlisted structured logging (`observability.enabled: true`).
   - **Wait for Tech Lead PASS** before merging `docs/t0.6-security-review` into `main`.
 - **T0.3 CI details:**
   - GitHub Actions pinned versions: `checkout@v4.2.2` (SHA: `11bd71901bbe5b1630ceea73d27597364c9af683`), `pnpm/action-setup@v4.0.0` (SHA: `fe02b34f77f8bc703788d5817da081398fad5dd2`), `setup-node@v4.1.0` (SHA: `39370e3970a6d050c480ffad4ff0ed4d3fdee5af`), `gitleaks-action@v2.3.6` (SHA: `44c470ffc35caa8b1eb3e8012ca53c2f9bea4eb5`).
-  - E2E job condition uses `contains(github.event.pull_request.files.*.filename, 'apps/')` — may need refinement when E2E tests exist.
+  - E2E job removed on `fix/ci-e2e-job` (was using invalid `github.event.pull_request.files.*.filename` with no Playwright / `test:e2e` script); re-add when E2E tests are added.
   - CI uses `pnpm/action-setup` without explicit version (reads from `packageManager` field per pnpm docs).
   - `pnpm audit` currently passes with no vulnerabilities; threshold set to `--audit-level=high` per DEVOPS.md.
 - **T0.5 notes & follow-ups:**
