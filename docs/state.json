@@ -3,10 +3,10 @@
   "phase": 0,
   "task": "T0.7",
   "role": "tech-lead",
-  "stage": "ready",
+  "stage": "in_progress",
   "round": 0,
-  "branch": null,
-  "baseCommit": null,
+  "branch": "docs/t0.7-phase0-exit",
+  "baseCommit": "a2ba943a56317861d084191e65e85c51db9387b5",
   "lastVerdict": null,
   "gate": true,
   "note": null
