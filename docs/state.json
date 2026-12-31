@@ -1,13 +1,13 @@
 {
   "version": 1,
   "phase": 1,
-  "task": "T1.5",
-  "role": "database",
-  "stage": "awaiting_merge",
-  "round": 2,
-  "branch": "feat/t1.5-catalog-seed",
-  "baseCommit": "2e19afcf637a866f0ad1fa6c319d2ae57774fdc9",
-  "lastVerdict": "PASS",
+  "task": "T1.6",
+  "role": "designer",
+  "stage": "ready",
+  "round": 0,
+  "branch": null,
+  "baseCommit": null,
+  "lastVerdict": null,
   "gate": false,
   "note": null
 }
