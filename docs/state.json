@@ -1,12 +1,12 @@
 {
   "version": 1,
   "phase": 1,
-  "task": "T1.4",
-  "role": "product-manager",
+  "task": "T1.5",
+  "role": "database",
   "stage": "awaiting_merge",
-  "round": 1,
-  "branch": "docs/t1.4-data-sources",
-  "baseCommit": "9c84b1b60be82511e0e6b3dea9265c69a8bb75d0",
+  "round": 2,
+  "branch": "feat/t1.5-catalog-seed",
+  "baseCommit": "2e19afcf637a866f0ad1fa6c319d2ae57774fdc9",
   "lastVerdict": "PASS",
   "gate": false,
   "note": null
