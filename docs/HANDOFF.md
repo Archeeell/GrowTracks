@@ -5,16 +5,22 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Database (**T1.3** implemented on `feat/t1.3-drizzle-schema` — ready for Tech Lead review).
+- **Last role:** Tech Lead (**T1.3** round 1 review **PASS** — ready to merge).
 - **Branch:** `feat/t1.3-drizzle-schema`
-- **Last session summary:** Implemented **T1.3** in `packages/db` and finalized `docs/DATABASE.md` (including the T0.5 per-device `notification_outbox` carry-over). Added Drizzle schema (`packages/db/src/schema.ts`), `createDb(d1)` factory (`packages/db/src/index.ts`), `drizzle.config.ts`, local migration config (`packages/db/wrangler.jsonc`), generated forward-only migration `packages/db/migrations/0000_init.sql` (+ Drizzle `meta/` snapshot and journal), and constraint/cascade/query-plan tests (`packages/db/src/schema.test.ts`). Verified clean local D1 migration apply (27 commands OK, idempotent on re-run, FK cascade and UNIQUE enforcement verified live via `wrangler d1 execute --local`). `wrangler` was intentionally **not** added to `packages/db/package.json` because `wrangler@4.176.2`/`4.177.0` transitively pull `miniflare -> ws@8.23.1` with 4 High advisories failing `pnpm audit --audit-level=high`; `db:migrate:local` invokes `npx wrangler` instead. `pnpm run check` green (3/3 test files, 24/24 tests) and `pnpm audit --audit-level=high` exits 0 (1 moderate in `drizzle-kit` transitive `esbuild`).
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.3** (`docs/reviews/T1.3-r1.md`) against `95c2b647964dd100de4aa048c0e17aa2dd23c283..371dae4` (ignoring orchestrator `docs/state.json`-only commits). Verified `pnpm --filter @growtracks/db run db:migrate:local` ×2 (27 commands OK, then `No migrations to apply!`), `drizzle-kit check`, `pnpm run check` (Prettier, ESLint, `tsc`, Vitest 3/3 files & 24/24 tests, `packages/contract` build), `pnpm audit --audit-level=high` (exit 0; 1 moderate dev-only `esbuild` advisory via `drizzle-kit`), full 8-table/column/FK/15-index parity against `docs/DATABASE.md` and `docs/ARCHITECTURE.md` §4B (including T0.5 per-device `notification_outbox`), and Context7 Node 22.x `node:sqlite` unflagged version (`v22.13.0`). Verdict: **PASS** (0 Blockers, 0 Majors, 8 non-blocking Minors noted).
 
 ## Next task
 
-1. **Tech Lead review** of **T1.3** (`feat/t1.3-drizzle-schema`).
+1. **Merge** `feat/t1.3-drizzle-schema` into `main` (orchestrator/human step; subagent does not merge or push).
 2. After T1.3 merges, proceed to **T1.4** (PM — clear data sources, verify licenses, write credits text).
 
 ## Done since the last gate
+
+- **T1.3 round 1 review — Tech Lead PASS (`docs/reviews/T1.3-r1.md` on `feat/t1.3-drizzle-schema`):**
+  - Independent verification confirmed all 8 tables, columns, defaults, FKs (`ON DELETE CASCADE`, `ON DELETE RESTRICT`, `ON DELETE SET NULL`), CHECK constraints, 15 named indexes, T0.5 per-device `notification_outbox` carry-over, no `email` column (D-023), and mirrored contract limits match `docs/DATABASE.md` and `packages/db/src/schema.ts` with zero drift.
+  - Verified clean local D1 migration apply (`db:migrate:local` ×2: 27 commands OK, idempotent on re-run), `drizzle-kit check`, `pnpm run check` green (3/3 files, 24/24 tests), and `pnpm audit --audit-level=high` exit 0.
+  - Logged 8 non-blocking Minors: unpinned `npx wrangler` local script (pending upstream `ws@8.23.1` fix), case-insensitive SQLite `LIKE 'https://%'`, `engines.node` bump note (`>=22.13.0` for unflagged `node:sqlite`), test-only relative import of `packages/contract/src/limits.ts`, negative CHECK test gaps on `users`/secondary checks, `GROUP BY user_id ORDER BY MIN(ready_at)` for Phase 4 cron tick, independent `world_id`/`user_id` FKs on `trackers` (service-layer check / optional composite FK), and 1 moderate dev-only `esbuild@0.18.20` advisory via `drizzle-kit`.
+  - Ready to merge into `main`.
 
 - **T1.3 complete — Database (`feat/t1.3-drizzle-schema`, ready for Tech Lead review):**
   - Finalized `docs/DATABASE.md` with every table, CHECK constraint, FK policy, index rationale (query served), migration workflow, and the T0.5 per-device `notification_outbox` carry-over (`subscription_id` nullable with `ON DELETE SET NULL`, `lease_until`, `attempts`, `next_attempt_at`, and index `notification_outbox_dispatch_idx` on `(status, next_attempt_at, lease_until)`).
