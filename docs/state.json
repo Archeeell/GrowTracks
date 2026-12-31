@@ -1,13 +1,13 @@
 {
   "version": 1,
   "phase": 1,
-  "task": "T1.6",
+  "task": "T1.7",
   "role": "designer",
-  "stage": "in_review",
+  "stage": "blocked",
   "round": 0,
-  "branch": "docs/t1.6-screen-specs",
-  "baseCommit": "4cd8f10c8bfa093ab5cb25333b53468ce4e184b9",
+  "branch": null,
+  "baseCommit": null,
   "lastVerdict": null,
   "gate": false,
-  "note": null
+  "note": "T1.7 is Designer + person (combined role); Level 1 orchestrator cannot handle"
 }
