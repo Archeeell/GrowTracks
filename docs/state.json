@@ -3,10 +3,10 @@
   "phase": 1,
   "task": "T1.4",
   "role": "product-manager",
-  "stage": "ready",
+  "stage": "in_progress",
   "round": 0,
-  "branch": null,
-  "baseCommit": null,
+  "branch": "docs/t1.4-data-sources",
+  "baseCommit": "9c84b1b60be82511e0e6b3dea9265c69a8bb75d0",
   "lastVerdict": null,
   "gate": false,
   "note": null
