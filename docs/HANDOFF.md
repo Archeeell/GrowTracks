@@ -5,16 +5,24 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Product Manager (**T1.4** complete).
+- **Last role:** Tech Lead (**T1.4** round 1 review **PASS** — ready to merge).
 - **Branch:** `docs/t1.4-data-sources`
-- **Last session summary:** Completed **T1.4** (PM — clear data sources, verify licenses, write credits text). Verified Ubisoft FAQ 977 terms for non-commercial companion apps (allows item data use with proper credit). Marked `local-itemsdat` as **Cleared** (fits FAQ 977 terms), `wiki` as **Cleared** (factual information under presumed CC-BY-SA), and `community-db` as optional validation source only. Wrote complete fan-made disclaimer and credits text in EN/ID ready for About page (FR-14 AC1). `pnpm run check` green (Prettier, ESLint, `tsc`, Vitest 3/3 files & 24/24 tests, build). Committed as `bb40a68`.
+- **Last session summary:** Completed Tech Lead round 1 review of **T1.4** (`docs/reviews/T1.4-r1.md`) against `9c84b1b60be82511e0e6b3dea9265c69a8bb75d0..HEAD` on branch `docs/t1.4-data-sources`. Verified task completion criterion met: `local-itemsdat` and `wiki` both marked **Cleared** with licensing justification and bilingual attribution text; `community-db` marked optional validation source only. Fan-made disclaimer and credits text provided in EN/ID for About page (FR-14 AC1). Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 3/3 files & 24/24 tests, build). Verdict: **PASS** (0 Blockers, 0 Majors, 3 non-blocking Minors on documentation presentation).
 
 ## Next task
 
-1. **Review** `docs/t1.4-data-sources` (Tech Lead round 1).
-2. After T1.4 review PASS and merge, proceed to **T1.5** (Database — catalog import tool and seed pipeline).
+1. **Merge** `docs/t1.4-data-sources` into `main` (orchestrator/human step; subagent does not merge or push).
+2. After T1.4 merges, proceed to **T1.5** (Database — catalog import tool and seed pipeline).
 
 ## Done since the last gate
+
+- **T1.4 round 1 review — Tech Lead PASS (`docs/reviews/T1.4-r1.md` on `docs/t1.4-data-sources`):**
+  - Verified task completion criterion met: `local-itemsdat` and `wiki` both marked **Cleared** with detailed licensing justification (Ubisoft FAQ 977 for item data, Fandom CC-BY-SA for factual information) and bilingual attribution text; `community-db` marked as optional validation source only.
+  - Verified fan-made disclaimer and credits text provided in EN/ID for About page (FR-14 AC1) with proper non-affiliation, non-commercial, manual-input-only statements and Ubisoft trademark/IP acknowledgment.
+  - Verified person action items appropriately noted: items.dat accessibility confirmation before Phase 1 seed (O-003 technical verification), optional community-db URL, optional Fandom licensing re-verification.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 3/3 files & 24/24 tests, build).
+  - Logged 3 non-blocking Minors: table cell density (acceptable), Indonesian translation quality (cannot verify; defer to bilingual reviewer if concerns arise), privacy notice correctly omitted (deferred to Phase 3 S-09 implementation).
+  - Ready to merge into `main`.
 
 - **T1.4 complete — PM (`docs/t1.4-data-sources`, ready for Tech Lead review):**
   - Verified Ubisoft FAQ 977 (`https://ubisoft-mobile.helpshift.com/hc/en/26-growtopia/faq/977-ubisoft-has-the-legal-rights-to-every-single-part-of-growtopia/`, retrieved 2026-12-31) allows non-commercial companion apps with proper credit. Growtopia is a registered trademark of Ubisoft; all game data, assets, and IP owned by Ubisoft.
