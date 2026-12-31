@@ -5,15 +5,25 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (**T1.5** round 2 review **PASS**).
-- **Branch:** `feat/t1.5-catalog-seed`
-- **Last session summary:** Completed Tech Lead round 2 review of **T1.5** (`docs/reviews/T1.5-r2.md`) on branch `feat/t1.5-catalog-seed` (commit `8e993e0`, base `2e19afcf`). Verdict: **PASS**. Blocker #1 from round 1 resolved: `docs/state.json` successfully reverted to base commit state in commit `5280b09` (orchestrator-only file per AGENTS.md). Implementation work unchanged and solid (seed pipeline, catalog import tool, seed data, 13 validation tests, docs). Completion criterion met: "Seed twice, second run changes nothing" verified. All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build). Ready to merge into `main`.
+- **Last role:** Designer (**T1.6** complete).
+- **Branch:** `docs/t1.6-screen-specs`
+- **Last session summary:** Completed **T1.6** (Designer) on branch `docs/t1.6-screen-specs` (commit `790ee95`, base `4cd8f10`). Added comprehensive specifications for all 11 screens (S-01 to S-11) with states, copy (EN), and interactions. Expanded 9 flows (F-01 to F-09) with happy paths and error paths covering all PRD ACs. Defined complete token specifications (color roles for light/dark themes, type scale, spacing, radii, shadows, transitions). Added accessibility guidelines (WCAG 2.2 AA, keyboard navigation, screen readers, touch targets). Settled O-010 as D-027: dark mode ships in MVP with themable tokens. Completion criterion met: "Each row has states, copy (EN), status `Spec` or beyond" — all 11 screens in inventory have status `Spec` with detailed specifications in `docs/DESIGN.md`. All checks green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build). Ready for Tech Lead review.
 
 ## Next task
 
-**Orchestrator** (via `/next-task`): merge `feat/t1.5-catalog-seed` into `main`, update `docs/state.json` to advance to T1.6, push to remote.
+**Tech Lead** (via `/next-task`): review **T1.6** on branch `docs/t1.6-screen-specs` (commit `790ee95`, base `4cd8f10`). Check: (1) all 11 screens have complete state/copy/interaction specs, (2) flows traceable to PRD ACs with error paths, (3) token specifications complete for Figma extraction, (4) accessibility guidelines meet NFR-04, (5) O-010 properly settled as D-027. If PASS: orchestrator merges into `main`, updates `docs/state.json` to advance to T1.7.
 
 ## Done since the last gate
+
+- **T1.6 complete — Designer (`docs/t1.6-screen-specs`, commit `790ee95`, ready for Tech Lead review):**
+  - Added comprehensive specifications for all 11 screens (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker, S-04 Item picker, S-05 Worlds, S-06 World detail, S-07 Settings, S-08 Notification onboarding, S-09 About/credits, S-10 Admin catalog, S-11 Error pages) in `docs/DESIGN.md`.
+  - Each screen includes: purpose, all required states with copy (EN), interaction details with API endpoints, accessibility notes.
+  - Expanded 9 flows (F-01 First run, F-02 Add tracker, F-03 Ready→harvest, F-04 Replant, F-05 Delete account, F-06 Edit tracker, F-07 Offline shell, F-08 Admin edits catalog, F-09 Push auto-cleanup) with happy paths and comprehensive error paths covering FR-01 AC2, FR-04 AC2, FR-05 AC2/AC3, FR-08 AC1, FR-09 AC5, FR-11 AC1, FR-13 AC2, FR-15 AC1/AC2.
+  - Defined complete token specifications for Figma extraction: color roles (semantic, themable for light/dark), type scale (6 sizes, 4 weights, 3 line-heights), spacing scale (8px base, 7 steps), radii (5 sizes), shadows (4 elevations), transitions (3 speeds + spring curve), touch targets (44px minimum), breakpoints (360px baseline).
+  - Added accessibility guidelines section: WCAG 2.2 AA contrast requirements (4.5:1 normal, 3:1 large), keyboard navigation (focus order, focus indicators, modal traps, skip links), screen reader support (semantic HTML, ARIA landmarks, live regions, descriptive labels, form validation linking), touch targets (44px × 44px minimum), motion (reduced-motion respect), forms (label placement, inline validation, error messaging), images/icons (decorative vs meaningful), language (plain language, 8th grade level), testing checklist (6 items for Phase 3).
+  - Settled **O-010 as D-027**: Dark mode ships in MVP with themable tokens. Rationale: (1) mobile users expect dark mode for OLED battery savings, (2) themable tokens cost zero extra vs. refactoring later, (3) D-012 already mandated themable tokens. Implementation: semantic color roles in `tokens.css` with CSS custom properties, theme toggle in Settings (S-07) with system preference default, both themes meet WCAG 2.2 AA contrast.
+  - **Completion criterion met:** "Each row has states, copy (EN), status `Spec` or beyond" — all 11 screens in inventory have status `Spec` with detailed specifications below the table in `docs/DESIGN.md`.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 37/37 tests, build).
 
 - **T1.5 round 2 review — Tech Lead PASS (`docs/reviews/T1.5-r2.md` on `feat/t1.5-catalog-seed`):**
   - Reviewed Database rework against base commit `2e19afcf..8e993e0` on branch `feat/t1.5-catalog-seed` (commit `8e993e0`).
