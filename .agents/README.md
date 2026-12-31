@@ -36,13 +36,13 @@ PM → Architect → Designer → Database → Backend ∥ Frontend (both agains
 
 ## Level 1 orchestrator
 
-`roles/00-orchestrator.md` runs **one** roadmap task through the task role subagent and the Tech Lead review loop, then stops before merge. It edits only `docs/state.json` and commits `chore(state): ...` on the task branch.
+`roles/00-orchestrator.md` runs **one** roadmap task through the task role subagent and the Tech Lead review loop, merges and pushes the branch to `main` after Tech Lead `PASS` (or gate `PASS`), and then stops. It edits only `docs/state.json` and commits `chore(state): ...` on the task branch.
 
 - **Claude Code:** start `claude --agent orchestrator`, then run `/next-task`. Running `/next-task` in a normal session also loads the orchestrator role.
 - **OpenCode:** run `/next-task` (the command selects the `orchestrator` primary agent). You can also select the `orchestrator` agent directly.
-- **Human merge step:** after a Tech Lead `PASS`, the person merges and pushes the task branch into `main`, pulls `main`, then runs `/next-task` again for the next task.
-- **Phase gate:** the exit review writes `docs/reviews/<task>-gate.md`. After a `PASS`, the person merges the gate branch, pulls `main`, and runs `/next-task approve` to start the next phase.
-- **Automatic stops:** Tech Lead `PASS` (before merge), phase gate, three `REWORK` rounds, blockers, combined-role or human-only tasks, and any decision change.
+- **Merge and push:** only the orchestrator and Tech Lead may merge or push, and only after a Tech Lead `PASS` or gate `PASS` (no force-push, no merging unreviewed work). In `/next-task`, the orchestrator handles merging and pushing `main` after the Tech Lead verdict; run `/next-task` again for the next task.
+- **Phase gate:** the exit review writes `docs/reviews/<task>-gate.md`. After a `PASS`, the orchestrator merges and pushes the gate branch to `main`, then stops until the person runs `/next-task approve` to start the next phase.
+- **Automatic stops:** after merge/push on Tech Lead `PASS`, after merge/push on phase gate `PASS` (awaiting `/next-task approve`), merge conflict or rejected push, three `REWORK` rounds, blockers, combined-role or human-only tasks, and any decision change.
 - **State:** `docs/state.json` holds `phase`, `task`, `role`, `stage`, `round`, `branch`, `baseCommit`, `lastVerdict`, `gate`, and `note`. Stages are `ready`, `in_progress`, `in_review`, `awaiting_merge`, `awaiting_gate`, and `blocked`.
 - **Level 1 scope:** single-role tasks only, and only `Tech Lead` tasks whose text is `Exit review and gate summary` run as gates. Combined-role rows (`+`, `person`, `All`) and non-exit Tech Lead tasks (such as the Phase 7 release tag) stop for the person.
 
@@ -51,4 +51,4 @@ PM → Architect → Designer → Database → Backend ∥ Frontend (both agains
 - Stay inside your **Owns** list. Need a change elsewhere? Write the request in `HANDOFF.md` addressed to that role.
 - Keep PRs small: one task, one purpose.
 - The Tech Lead writes no feature code; the Tech Lead's authority comes from the review.
-- Role subagents never launch other subagents, merge, or push. The person merges after PASS; only the orchestrator edits `docs/state.json`.
+- Implementation role subagents never launch other subagents, merge, or push. Only the orchestrator and Tech Lead may merge or push (after PASS; never force-push). Only the orchestrator edits `docs/state.json`.

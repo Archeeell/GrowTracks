@@ -10,7 +10,7 @@ GrowTracks is a free, public PWA that tells Growtopia players when their farms a
 
 Ready to work when you can state: the active phase, your task ID, and that task's completion criterion.
 
-Exception: when the person runs `/next-task` or starts an orchestrator session, act as `.agents/roles/00-orchestrator.md` instead of taking an implementation role. The orchestrator runs one task per invocation and stops before merge.
+Exception: when the person runs `/next-task` or starts an orchestrator session, act as `.agents/roles/00-orchestrator.md` instead of taking an implementation role. The orchestrator runs one task per invocation, merges and pushes to `main` after Tech Lead `PASS` (or gate `PASS`), and then stops.
 
 ## Where truth lives
 
@@ -49,7 +49,7 @@ Decisions in `docs/DECISIONS.md` are settled. To change one, add it under "Propo
 ## Working agreements
 
 - One task per session. Split anything that will not finish in one.
-- Level 1 orchestration: `/next-task` runs one task through its role subagent(s) and the Tech Lead review loop, then stops before merge. The person merges/pushes `main`; running `/next-task` again advances to the next task. Only the orchestrator edits `docs/state.json`; role subagents never merge or push.
+- Level 1 orchestration: `/next-task` runs one task through its role subagent(s) and the Tech Lead review loop, merges and pushes the branch to `main` after Tech Lead `PASS` (or gate `PASS`), and then stops. Running `/next-task` again advances to the next task; phase gates still require `/next-task approve` before starting the next phase. Only the orchestrator edits `docs/state.json`. Only the orchestrator and Tech Lead may merge or push (after PASS; never force-push); other role subagents never merge or push.
 - Branch `type/short-name`. Conventional Commits. Merge only after a Tech Lead PASS.
 - Run the repo's `check` script before requesting review. `package.json` scripts are the authority on commands.
 - Write code, docs, and commits in English. Answer the person in Indonesian.
