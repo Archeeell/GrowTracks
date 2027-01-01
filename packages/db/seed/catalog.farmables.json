@@ -4,20 +4,20 @@
     "name": "Dirt Seed",
     "game_item_id": 1,
     "default_duration_seconds": 31,
-    "source": "local-itemsdat"
+    "source": "demo"
   },
   {
     "kind": "farmable",
     "name": "Cave Background",
     "game_item_id": 2,
     "default_duration_seconds": 61,
-    "source": "local-itemsdat"
+    "source": "demo"
   },
   {
     "kind": "farmable",
     "name": "Lava Background",
     "game_item_id": 3,
     "default_duration_seconds": 91,
-    "source": "local-itemsdat"
+    "source": "demo"
   }
 ]

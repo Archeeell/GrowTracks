@@ -10,9 +10,11 @@ The person must confirm `items.dat` accessibility before running this tool (O-00
 
 ## Current Implementation
 
-This tool currently expects a **JSON file** for demonstration purposes until the person provides the actual `items.dat` binary format details.
+**PLACEHOLDER ONLY**: This tool currently accepts a **JSON file** for demonstration purposes. It does NOT parse the actual binary `items.dat` file format.
 
-Expected JSON format:
+The person must confirm the binary `items.dat` format details before this tool can extract real game data (O-003 in `docs/DECISIONS.md`).
+
+Expected JSON format for testing:
 ```json
 [
   { "id": 1, "name": "Dirt Seed", "growTime": 31 },
@@ -24,6 +26,8 @@ Where:
 - `id`: game item ID (integer)
 - `name`: item name (string, 1-80 chars)
 - `growTime`: grow time in seconds (integer, 31-31536000)
+
+**Note**: Any data generated with this placeholder tool should use `source: "demo"` or `source: "example"`, NOT `source: "local-itemsdat"`, since it's not extracted from the actual game binary.
 
 ## Usage
 
