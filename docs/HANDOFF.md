@@ -5,15 +5,23 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (3 critical seed bugs reviewed and merged).
+- **Last role:** Tech Lead (catalog-import source fix reviewed and merged).
 - **Branch:** `main`
-- **Last session summary:** Reviewed and merged **`fix/seed-bugs`** branch with verdict **PASS** (`docs/reviews/fix-seed-bugs-r1.md`, commit `047fc94`, merged into `main`). All 3 critical seed bugs resolved correctly: (1) Bug 1 BLOCKER fixed with `ulid@3.0.2` (MIT) generating valid 26-char ULIDs passing contract validation, (2) Bug 2 ENOENT crash fixed with `mkdirSync(wranglerDir, { recursive: true })`, (3) Bug 3 misleading labels fixed by changing `source: "local-itemsdat"` to `source: "demo"` with clear documentation. Added 2 comprehensive ULID validation tests. Verified completion criterion met: seed runs twice idempotent (4 inserted, then 0 inserted), all IDs valid 26-char ULIDs, `pnpm run check` green (39/39 tests). Zero findings (0 Blockers, 0 Majors, 0 Minors). Ready for T1.7.
+- **Last session summary:** Reviewed and merged **`fix/catalog-import-source`** branch with verdict **PASS** (`docs/reviews/fix-catalog-import-source-r1.md`, commit `6473b40`, merged into `main` at `dcf85de`). This follow-up fix completed Bug 3 from `fix/seed-bugs` by aligning the catalog-import tool's source code output (`tools/catalog-import/src/index.ts:96`) with its documentation and seed data—changed hardcoded `source: 'local-itemsdat'` to `source: 'demo'` with explanatory comment until O-003 binary parser implementation. Zero findings (0 Blockers, 0 Majors, 0 Minors). Verified `pnpm run check` green (39/39 tests). Ready for T1.7.
 
 ## Next task
 
 **Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
 
 ## Done since the last gate
+
+- **Catalog-import source fix reviewed and merged — Tech Lead PASS (`docs/reviews/fix-catalog-import-source-r1.md` on `fix/catalog-import-source`, merged into `main` at `dcf85de`):**
+  - Follow-up fix completing Bug 3 from `fix/seed-bugs` by aligning catalog-import tool source code with documentation and seed data.
+  - **Verdict: PASS (0 Blockers, 0 Majors, 0 Minors)** — minimal surgical change with clear explanatory comment.
+  - Changed `tools/catalog-import/src/index.ts:96` from `source: 'local-itemsdat'` to `source: 'demo'` until O-003 (binary parser).
+  - Now consistent with `packages/db/seed/catalog.farmables.json` and `tools/catalog-import/README.md:30`.
+  - Verified `pnpm run check` green (39/39 tests).
+  - Merged into `main` per Tech Lead authority (AGENTS.md working agreements).
 
 - **3 critical seed bugs reviewed and merged — Tech Lead PASS (`docs/reviews/fix-seed-bugs-r1.md` on `fix/seed-bugs`, merged into `main` at `bde86c9`):**
   - Reviewed Database implementation fixing 3 critical bugs blocking Phase 1.
