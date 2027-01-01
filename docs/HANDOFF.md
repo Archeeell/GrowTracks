@@ -5,22 +5,25 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** General (specification and configuration consistency fixes).
-- **Branch:** `fix/spec-inconsistencies`
-- **Last session summary:** Fixed 4 critical specification and configuration inconsistencies on branch **`fix/spec-inconsistencies`** (commit `bc2aa05`, ready for Tech Lead review): (1) S-09 privacy text now accurately lists all stored data types (profile data, worlds, trackers, push subscriptions) instead of incomplete "profile data and push subscription"; (2) S-10 Source field max length corrected from 100 to 64 chars to match `CATALOG_SOURCE_MAX_LENGTH` in contract; (3) added `migrations_dir: "../../packages/db/migrations"` to all four `d1_databases` entries in `apps/api/wrangler.jsonc` (top-level, dev, staging, production) per T1.3 follow-up note at HANDOFF.md:139; (4) added T1.9 DevOps task to `docs/tasks/phase-1.md` for M-1 finding from T0.6 security review (upgrade gitleaks-action to v8.2x+ and add `.gitleaks.toml`). Verified `pnpm run check` green (39/39 tests).
+- **Last role:** Tech Lead (spec inconsistencies review and merge).
+- **Branch:** `main`
+- **Last session summary:** Reviewed and merged **`fix/spec-inconsistencies`** branch with verdict **PASS** (`docs/reviews/fix-spec-inconsistencies-r1.md`, commits `bc2aa05` + `5803dd6`, merged into `main` at `70b0d93`). All 4 specification and configuration inconsistencies resolved correctly: (1) S-09 privacy text complete; (2) S-10 Source field max length aligned to contract (64 chars); (3) wrangler.jsonc migrations_dir added to all d1_databases entries; (4) T1.9 DevOps task added for M-1 Gitleaks finding. Zero findings (0 Blockers, 0 Majors, 0 Minors). Verified `pnpm run check` green (39/39 tests). Ready for T1.7.
 
 ## Next task
 
-**Tech Lead review:** Review branch **`fix/spec-inconsistencies`** (commit `bc2aa05`) against 4 specification and configuration inconsistencies. After PASS, the next task is **Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
+**Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
 
 ## Done since the last gate
 
-- **4 specification and configuration inconsistencies fixed — General (`fix/spec-inconsistencies`, commit `bc2aa05`, ready for Tech Lead review):**
-  - **Fix 1 (S-09 privacy text incomplete):** Updated `docs/DESIGN.md:482` privacy notice to accurately list all stored data types: "profile data (provider ID, display name, optional avatar), worlds, trackers, and push notification subscriptions" instead of incomplete "only your provider ID, display name, and optional avatar URL... Push notification subscriptions". Now matches actual system storage per `docs/DATABASE.md` tables (`users`, `worlds`, `trackers`, `push_subscriptions`).
-  - **Fix 2 (S-10 Source max length mismatch):** Corrected `docs/DESIGN.md:503` admin catalog form "Source" field from "max 100 chars" to "max 64 chars" to align with `CATALOG_SOURCE_MAX_LENGTH = 64` in `packages/contract/src/limits.ts:34`.
-  - **Fix 3 (wrangler.jsonc missing migrations_dir):** Added `"migrations_dir": "../../packages/db/migrations"` to all four `d1_databases` entries in `apps/api/wrangler.jsonc` (top-level local at line 24, dev at line 63, staging at line 91, production at line 117) per T1.3 follow-up note at `docs/HANDOFF.md:139`.
-  - **Fix 4 (M-1 Gitleaks finding missing from Phase 1 tasks):** Added T1.9 DevOps task to `docs/tasks/phase-1.md` for M-1 finding from T0.6 security review (`docs/reviews/T0.6-security.md:71`): "Upgrade gitleaks-action to current release and add `.gitleaks.toml`" with completion criterion "Gitleaks v8.2x+ running; custom rules added; full-history scan completed". Renumbered original T1.9 (Tech Lead exit review) to T1.10.
-  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 39/39 tests, build).
+- **4 specification and configuration inconsistencies reviewed and merged — Tech Lead PASS (`docs/reviews/fix-spec-inconsistencies-r1.md` on `fix/spec-inconsistencies`, merged into `main` at `70b0d93`):**
+  - Reviewed General implementation fixing 4 critical specification and configuration inconsistencies.
+  - **Verdict: PASS (0 Blockers, 0 Majors, 0 Minors)** — all fixes verified against authority documents with zero drift.
+  - **Fix 1 (S-09 privacy text):** Privacy notice now accurately lists all stored data types (profile data, worlds, trackers, push subscriptions) matching `docs/DATABASE.md` tables.
+  - **Fix 2 (S-10 Source max length):** Admin catalog form "Source" field corrected to "max 64 chars" aligning with `CATALOG_SOURCE_MAX_LENGTH` in contract.
+  - **Fix 3 (wrangler.jsonc migrations_dir):** Added `migrations_dir: "../../packages/db/migrations"` to all four `d1_databases` entries per T1.3 follow-up note.
+  - **Fix 4 (M-1 Gitleaks task):** Added T1.9 DevOps task for M-1 finding from T0.6 security review; renumbered original T1.9 (exit review) to T1.10.
+  - Verified `pnpm run check` green (39/39 tests).
+  - Merged into `main` per Tech Lead authority (AGENTS.md working agreements).
 
 - **Catalog-import source fix reviewed and merged — Tech Lead PASS (`docs/reviews/fix-catalog-import-source-r1.md` on `fix/catalog-import-source`, merged into `main` at `dcf85de`):**
   - Follow-up fix completing Bug 3 from `fix/seed-bugs` by aligning catalog-import tool source code with documentation and seed data.
