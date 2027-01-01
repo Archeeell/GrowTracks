@@ -4,7 +4,7 @@
   "task": "fix/t1.6-spec-issues",
   "role": "tech-lead",
   "stage": "in_review",
-  "round": 0,
+  "round": 1,
   "branch": "docs/fix-t1.6-spec-issues",
   "baseCommit": "da82c12e07d3555c5a3e9f2e95ca61f3b0c71303",
   "lastVerdict": null,
