@@ -93,7 +93,7 @@ function extractFarmables(items: ItemsDatEntry[]): CatalogSeedEntry[] {
       name: item.name,
       game_item_id: item.id,
       default_duration_seconds: item.growTime,
-      source: 'local-itemsdat',
+      source: 'demo', // Placeholder tool; will use 'local-itemsdat' when binary parser implemented (O-003)
     });
   }
 
