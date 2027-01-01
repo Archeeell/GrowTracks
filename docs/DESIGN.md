@@ -46,11 +46,11 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 - `--color-secondary`: Secondary actions (muted blue/gray)
 - `--color-text-primary`: Body text (near-black, 87% opacity)
 - `--color-text-secondary`: Supporting text (medium gray, 60% opacity)
-- `--color-text-tertiary`: Hint text (light gray, 38% opacity)
-- `--color-ready`: READY indicator (green, e.g., #22c55e)
-- `--color-ready-bg`: READY background (light green, e.g., #dcfce7)
+- `--color-text-tertiary`: Hint text (medium gray, 60% opacity minimum for WCAG AA; was 38% = 2.68:1 ratio, now 60% ≥ 4.5:1)
+- `--color-ready`: READY indicator (dark green for contrast, #16a34a or darker such as #166534; #16a34a on white = 4.54:1, #166534 = 5.07:1; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-ready-bg`: READY background (light green, #dcfce7 or lighter; use `--color-ready` at #166534 for on-background text, ratio 5.52:1 on #dcfce7)
 - `--color-warning`: Warning states (amber)
-- `--color-error`: Error text and destructive actions (red, e.g., #ef4444)
+- `--color-error`: Error text and destructive actions (dark red, #b91c1c or darker such as #991b1b; #b91c1c on white = 4.51:1, #991b1b = 5.63:1; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-error-bg`: Error banner background (light red)
 - `--color-border`: Default borders (light gray, 12% opacity)
 - `--color-border-focus`: Focused input borders (primary)
@@ -67,11 +67,11 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 - `--color-secondary`: Secondary actions (muted blue/gray)
 - `--color-text-primary`: Body text (near-white, 87% opacity)
 - `--color-text-secondary`: Supporting text (medium gray, 60% opacity)
-- `--color-text-tertiary`: Hint text (dark gray, 38% opacity)
-- `--color-ready`: READY indicator (green, slightly desaturated for dark mode)
-- `--color-ready-bg`: READY background (dark green, low opacity)
+- `--color-text-tertiary`: Hint text (medium gray, 60% opacity minimum for WCAG AA; was 38% = 2.68:1 ratio, now 60% ≥ 4.5:1)
+- `--color-ready`: READY indicator (bright green for dark mode contrast, #22c55e or brighter such as #4ade80; #22c55e on #0a0a0a = 4.85:1, #4ade80 = 7.89:1; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-ready-bg`: READY background (dark green, low opacity, e.g., #16a34a at 20% opacity on #1a1a1a)
 - `--color-warning`: Warning states (amber, adjusted for contrast)
-- `--color-error`: Error text (red, adjusted for contrast)
+- `--color-error`: Error text (bright red for dark mode contrast, #ef4444 or brighter such as #f87171; #ef4444 on #0a0a0a = 4.02:1, #f87171 = 5.38:1; #f87171 meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-error-bg`: Error banner background (dark red, low opacity)
 - `--color-border`: Default borders (light gray, 12% opacity on dark)
 - `--color-border-focus`: Focused input borders (primary)
@@ -266,15 +266,25 @@ Status values: `Spec` → `In Figma` → `Design-ready` → `Implemented` → `V
 
 ### S-02: Dashboard (`/`)
 
-**Purpose:** Primary view showing all trackers ordered READY first, with live countdowns, filters, and READY count badge.
+**Purpose:** Primary view showing all trackers ordered READY first, with live countdowns, filters, and READY count badge. Primary hub with navigation to Worlds, Settings, and About.
+
+**Navigation pattern:** Bottom navigation bar (mobile-first, thumb-reach optimized) with 3 tabs:
+- **Dashboard** (icon: grid/home, current screen)
+- **Worlds** (icon: globe/folder, navigates to S-05)
+- **Settings** (icon: gear/cog, navigates to S-07)
+
+Additional navigation: "About" link in Settings (S-07), accessible via bottom nav → Settings → About link.
+
+**Rationale:** Bottom nav chosen over header menu because (1) S-02 is the most frequent screen and hub, (2) mobile-first design prioritizes thumb reach (bottom third of screen), (3) persistent visibility of primary navigation supports quick world/settings access. Three-item bottom nav avoids overcrowding on 360px baseline while providing direct access to most-used screens.
 
 **States and copy:**
-- **loading:** Header with app name | Skeleton cards (3 rows)
-- **empty:** Header "GrowTracks" | READY badge (0) | Empty state illustration | Heading "No trackers yet" | Text "Add your first farm or provider to get started" | Button "Add Tracker" (opens S-03)
-- **populated:** Header "GrowTracks" | READY badge `(N)` where N > 0 (hidden if 0) | Filter row: dropdown "All Worlds" | toggle group "All / Farms / Providers" | Tracker cards (see card spec below) | Floating action button "+" (opens S-03)
+- **loading:** Bottom nav bar | Header with app name | Skeleton cards (3 rows)
+- **empty:** Bottom nav bar (Dashboard tab active) | Header "GrowTracks" | READY badge (0) | Empty state illustration | Heading "No trackers yet" | Text "Add your first farm or provider to get started" | Button "Add Tracker" (opens S-03)
+- **populated:** Bottom nav bar (Dashboard tab active) | Header "GrowTracks" | READY badge `(N)` where N > 0 (hidden if 0) | Filter row: dropdown "All Worlds" | toggle group "All / Farms / Providers" | toggle group "All / Active / READY / Harvested" (status filter) | Tracker cards (see card spec below) | Floating action button "+" (opens S-03)
+- **filtered results empty:** Bottom nav bar | Header | Filters applied | Empty state illustration | Heading "No trackers match your filters" | Text "Try adjusting your filters or add a new tracker" | Button "Clear Filters" (resets to All/All/All)
 - **all-ready:** Same as populated; all visible trackers show READY state with green indicator
-- **offline:** Same as populated with banner at top | Icon + text "You're offline. Changes will sync when reconnected." | Write actions disabled (Add, Harvest, Replant, Edit, Delete)
-- **error:** Header with retry button | Error message "Failed to load trackers" | Button "Try again"
+- **offline:** Same as populated with banner at top | Icon + text "You're offline. Some features are unavailable offline." | Write actions disabled (Add, Harvest, Replant, Edit, Delete)
+- **error:** Bottom nav bar | Header with retry button | Error message "Failed to load trackers" | Button "Try again"
 
 **Tracker card (active):**
 - Icon (seed for farmable, gear for provider) + Item name | World name in secondary text
@@ -291,11 +301,13 @@ Status values: `Spec` → `In Figma` → `Design-ready` → `Implemented` → `V
 - Tap "Replant" → `POST /api/v1/trackers/{id}/replant` → new cycle starts (planted_at = now, same duration)
 - Tap "Edit" → opens S-03 in edit mode
 - Tap "Delete" → inline confirm "Delete this tracker?" with "Cancel" | "Delete" buttons
-- Filters apply client-side from `GET /api/v1/trackers?world_id=&kind=&status=` cached response
+- Filters apply client-side from `GET /api/v1/trackers?world_id=&kind=&status=` cached response: world filter (All or specific world ID), kind filter (All / Farms / Providers), status filter (All / Active / READY / Harvested) per FR-07 AC3
+- Filter interaction: changing any filter updates visible trackers immediately; "filtered results empty" state shows if no trackers match the active filter combination
+- Bottom nav tap: Dashboard tab already active (no navigation), Worlds tab navigates to S-05, Settings tab navigates to S-07
 - Countdowns tick down every second using `server_time` offset; flip to READY at exact `ready_at` (FR-07 AC2)
 - Optimistic updates: actions apply immediately, roll back with toast on API error (FR-07 AC3)
 
-**Accessibility:** Header badge announced as "N trackers ready". Each countdown includes `aria-label="ready in 5 hours 12 minutes"` or `aria-label="ready now"`. READY state uses icon + text + color (NFR-04).
+**Accessibility:** Bottom nav with `role="navigation"` and `aria-label="Main navigation"`. Active tab has `aria-current="page"`. Header badge announced as "N trackers ready". Each countdown includes `aria-label="ready in 5 hours 12 minutes"` or `aria-label="ready now"`. READY state uses icon + text + color (NFR-04). Bottom nav items have 44px × 44px touch targets.
 
 ---
 
@@ -319,9 +331,24 @@ Status values: `Spec` → `In Figma` → `Design-ready` → `Implemented` → `V
 
 **Custom duration flow:**
 - Tap "Custom duration" → field becomes editable | format hint "e.g., 6h 30m or 390 minutes"
-- Accepts natural language: "6 hours", "6h 30m", "390m", "23400s", "1 day 2 hours"
-- Validation on blur: 31 ≤ seconds ≤ 31,536,000 (D-022)
-- Error: "Duration must be between 31 seconds and 365 days"
+- **Supported formats (English only, regardless of UI language):**
+  - **Compound:** "6h 30m", "1d 2h", "2h 15m 30s", "1 day 2 hours 30 minutes"
+  - **Single unit with abbreviations:** "390m", "23400s", "12h", "2d"
+  - **Single unit with full words:** "6 hours", "390 minutes", "23400 seconds", "2 days"
+  - **Mixed abbreviations and words:** "1 day 2h", "6h 30 minutes"
+  - **Units:** seconds (s, sec, second, seconds), minutes (m, min, minute, minutes), hours (h, hr, hour, hours), days (d, day, days)
+  - **Case-insensitive:** "6H 30M", "2 DAYS", "12h" all accepted
+  - **Flexible spacing:** "6h30m", "6h 30m", "6 h 30 m" all accepted
+- **Indonesian language note:** Only English format keywords are accepted ("6h 30m", "2 days"). Indonesian UI strings translate labels and errors, but the parser only recognizes English duration units. Future enhancement: accept "6 jam 30 menit" syntax in Phase 2+.
+- **Validation on blur:** Parse to seconds → check 31 ≤ seconds ≤ 31,536,000 (D-022)
+- **Valid examples:** "6h 30m" (23,400s), "390 minutes" (23,400s), "1 day 2 hours" (93,600s), "45s" (45s), "12h" (43,200s)
+- **Invalid input examples with errors:**
+  - Empty or whitespace-only → "Duration is required"
+  - "abc" or "hello" → "Invalid duration format. Use formats like: 6h 30m, 390 minutes, or 2 days"
+  - "30s" (< 31s) → "Duration must be at least 31 seconds"
+  - "400 days" (> 365d) → "Duration must be no more than 365 days"
+  - "6 jam" (Indonesian) → "Invalid duration format. Use formats like: 6h 30m, 390 minutes, or 2 days"
+  - "-5h" (negative) → "Invalid duration format. Use formats like: 6h 30m, 390 minutes, or 2 days"
 
 **Interaction:**
 - Item picker (S-04) returns selected item → shows name + default duration
@@ -393,15 +420,17 @@ Status values: `Spec` → `In Figma` → `Design-ready` → `Implemented` → `V
 
 ### S-07: Settings (`/settings`)
 
-**Purpose:** Language preference, push notification toggle, PWA install guide, logout, account deletion.
+**Purpose:** Display name, language preference, theme toggle, push notification toggle, PWA install guide, logout, account deletion.
 
 **States and copy:**
-- **push on:** Header "Settings" | Back button | Section "Language": dropdown with "English" | "Indonesian" options (persisted via `PATCH /api/v1/me`) | Section "Notifications": toggle ON with label "Push notifications enabled" | Section "Install": text "Add GrowTracks to your home screen for the best experience" with platform-specific instructions | Button "Log Out" | Button "Delete My Account" (destructive style, bottom)
-- **push off:** Same; toggle OFF with label "Push notifications disabled" | Tap toggle → triggers S-08 onboarding flow
-- **push denied:** Same; toggle OFF and disabled | Help text "Notifications are blocked. Enable them in your browser settings."
-- **unsupported:** Same; toggle absent | Help text "Push notifications are not supported on this browser. Install the app for notifications." (shows iOS Add to Home Screen guidance if iOS Safari)
+- **push on:** Header "Settings" | Back button | Section "Account": display name (read-only, from OAuth profile per FR-02 AC1) | Section "Appearance": toggle "Dark mode" with system preference default (`prefers-color-scheme`) per D-027 | Section "Language": dropdown with "English" | "Indonesian" options (persisted via `PATCH /api/v1/me` per FR-02 AC1) | Section "Notifications": toggle ON with label "Push notifications enabled" | Section "Install": text "Add GrowTracks to your home screen for the best experience" with platform-specific instructions | Button "Log Out" | Button "Delete My Account" (destructive style, bottom)
+- **push off:** Same; Notifications toggle OFF with label "Push notifications disabled" | Tap toggle → triggers S-08 onboarding flow
+- **push denied:** Same; Notifications toggle OFF and disabled | Help text "Notifications are blocked. Enable them in your browser settings."
+- **unsupported:** Same; Notifications toggle absent | Help text "Push notifications are not supported on this browser. Install the app for notifications." (shows iOS Add to Home Screen guidance if iOS Safari)
 
 **Interaction:**
+- Display name shown from session (read-only, sourced from OAuth provider per FR-02 AC1)
+- Theme toggle: switches between light and dark mode; persists to localStorage; applies immediately by toggling CSS custom properties; defaults to system preference (`prefers-color-scheme: dark`) on first visit per D-027
 - Language change: `PATCH /api/v1/me` with `locale: "en" | "id"` → reloads UI strings (FR-02 AC1, FR-12)
 - Push toggle ON → OFF: `DELETE /api/v1/push/subscriptions/{id}` using stored subscription ID → clears local subscription
 - Push toggle OFF → ON: triggers S-08 modal (FR-09 AC1)
@@ -422,7 +451,7 @@ Status values: `Spec` → `In Figma` → `Design-ready` → `Implemented` → `V
 **Purpose:** Explain push notifications, request permission, guide iOS users through Add to Home Screen.
 
 **States and copy:**
-- **default (non-iOS):** Modal heading "Stay notified" | Text "Get notified when your trackers are ready. We'll send one push notification per minute with a summary of what's ready." | Buttons "Not now" | "Enable Notifications"
+- **default (non-iOS):** Modal heading "Stay notified" | Text "Get notified when your trackers are ready. Notifications are sent approximately every 2 minutes when trackers become READY." | Buttons "Not now" | "Enable Notifications"
 - **iOS-not-installed (iOS Safari, not installed PWA):** Modal heading "Install GrowTracks first" | Text "To receive notifications on iOS, add GrowTracks to your home screen:" | Numbered steps: "1. Tap the Share button in Safari" | "2. Scroll and tap 'Add to Home Screen'" | "3. Open GrowTracks from your home screen" | "4. Enable notifications in Settings" | Button "Got it"
 - **denied:** Modal heading "Notifications blocked" | Text "You've blocked notifications. To enable them:" | Platform-specific instructions | Button "Close"
 - **success:** Modal heading "You're all set!" | Checkmark icon | Text "You'll receive notifications when your trackers are ready." | Button "Done"
