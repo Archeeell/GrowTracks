@@ -5,17 +5,23 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Database (3 critical seed bugs fixed).
-- **Branch:** `fix/seed-bugs`
-- **Last session summary:** Fixed **3 critical seed bugs** blocking Phase 1 on branch `fix/seed-bugs` (commit `7a0bb5f`, ready for Tech Lead review). **Bug 1 (BLOCKER):** Replaced broken `generateId()` (19 chars) with proper `ulid@3.0.2` library (MIT), generating valid 26-character ULID IDs that pass `UlidSchema` validation. **Bug 2:** Fixed ENOENT crash by creating `.wrangler/` directory before `writeFileSync` using `mkdirSync` with `recursive: true`. **Bug 3:** Changed misleading `source: "local-itemsdat"` to `source: "demo"` in `catalog.farmables.json` (3 demo items), added `packages/db/seed/README.md` explaining demo data, updated `tools/catalog-import/README.md` clarifying placeholder status until person confirms items.dat format (O-003). **Completion criterion met:** Seed runs twice without error (first: 4 inserted, second: 0 inserted via idempotent `INSERT OR IGNORE`), all IDs are valid 26-char ULIDs verified in local D1, `pnpm run check` green (Prettier, ESLint, tsc, Vitest 39/39 tests including new ULID validation tests).
+- **Last role:** Tech Lead (3 critical seed bugs reviewed and merged).
+- **Branch:** `main`
+- **Last session summary:** Reviewed and merged **`fix/seed-bugs`** branch with verdict **PASS** (`docs/reviews/fix-seed-bugs-r1.md`, commit `047fc94`, merged into `main`). All 3 critical seed bugs resolved correctly: (1) Bug 1 BLOCKER fixed with `ulid@3.0.2` (MIT) generating valid 26-char ULIDs passing contract validation, (2) Bug 2 ENOENT crash fixed with `mkdirSync(wranglerDir, { recursive: true })`, (3) Bug 3 misleading labels fixed by changing `source: "local-itemsdat"` to `source: "demo"` with clear documentation. Added 2 comprehensive ULID validation tests. Verified completion criterion met: seed runs twice idempotent (4 inserted, then 0 inserted), all IDs valid 26-char ULIDs, `pnpm run check` green (39/39 tests). Zero findings (0 Blockers, 0 Majors, 0 Minors). Ready for T1.7.
 
 ## Next task
 
-**Tech Lead review** of `fix/seed-bugs` branch, then **Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
+**Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
 
 ## Done since the last gate
 
-- **3 critical seed bugs fixed — Database (`fix/seed-bugs`, commit `7a0bb5f`, ready for Tech Lead review):**
+- **3 critical seed bugs reviewed and merged — Tech Lead PASS (`docs/reviews/fix-seed-bugs-r1.md` on `fix/seed-bugs`, merged into `main` at `bde86c9`):**
+  - Reviewed Database implementation fixing 3 critical bugs blocking Phase 1.
+  - **Verdict: PASS (0 Blockers, 0 Majors, 0 Minors)** — excellent implementation quality, proper ULID library usage, comprehensive testing, clear documentation.
+  - Verified `ulid@3.0.2` MIT license, completion criterion met (seed twice idempotent: 4 inserted then 0 inserted), all IDs valid 26-char ULIDs, `pnpm run check` green (39/39 tests).
+  - Merged into `main` per Tech Lead authority (AGENTS.md working agreements).
+
+- **3 critical seed bugs fixed — Database (`fix/seed-bugs`, commit `7a0bb5f`, Tech Lead PASS):**
   - **Bug 1 (BLOCKER) — Invalid seed IDs resolved:** Installed `ulid@3.0.2` (MIT license) to `packages/db`, replaced broken `generateId()` function (19 chars) with proper `ulid()` from library. Generated IDs now valid 26-character ULIDs passing `UlidSchema` validation in contract. Added 2 ULID validation tests verifying 26-char length, Crockford Base32 format (`^[0-9A-HJKMNP-TV-Z]{26}$`), and uniqueness across 100 calls.
   - **Bug 2 — Seed ENOENT crash fixed:** Added `mkdirSync(wranglerDir, { recursive: true })` before `writeFileSync` to ensure `.wrangler/` folder exists. Safe when folder already exists.
   - **Bug 3 — Misleading demo data labels corrected:** Changed `source: "local-itemsdat"` to `source: "demo"` in `catalog.farmables.json` (3 demo items). Added `packages/db/seed/README.md` explaining demo data placeholder status. Updated `tools/catalog-import/README.md` clarifying tool only accepts JSON placeholder format until person confirms items.dat binary format (O-003). Updated seed tests to accept `'demo'` as valid source alongside `'local-itemsdat'` and `'wiki'`.
