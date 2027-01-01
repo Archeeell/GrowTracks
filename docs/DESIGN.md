@@ -47,10 +47,10 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 - `--color-text-primary`: Body text (near-black, 87% opacity)
 - `--color-text-secondary`: Supporting text (medium gray, 60% opacity)
 - `--color-text-tertiary`: Hint text (medium gray, 60% opacity minimum for WCAG AA; was 38% = 2.68:1 ratio, now 60% ≥ 4.5:1)
-- `--color-ready`: READY indicator (dark green for contrast, #16a34a or darker such as #166534; #16a34a on white = 4.54:1, #166534 = 5.07:1; meets WCAG 2.2 AA 4.5:1 normal text)
-- `--color-ready-bg`: READY background (light green, #dcfce7 or lighter; use `--color-ready` at #166534 for on-background text, ratio 5.52:1 on #dcfce7)
+- `--color-ready`: READY indicator (dark green for contrast, #166534; contrast ratio 5.07:1 on white background; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-ready-bg`: READY background (light green, #dcfce7 or lighter; `--color-ready` at #166534 has contrast ratio 5.52:1 on #dcfce7 background)
 - `--color-warning`: Warning states (amber)
-- `--color-error`: Error text and destructive actions (dark red, #b91c1c or darker such as #991b1b; #b91c1c on white = 4.51:1, #991b1b = 5.63:1; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-error`: Error text and destructive actions (dark red, #991b1b recommended; contrast ratio 5.63:1 on white background; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-error-bg`: Error banner background (light red)
 - `--color-border`: Default borders (light gray, 12% opacity)
 - `--color-border-focus`: Focused input borders (primary)
@@ -68,10 +68,10 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 - `--color-text-primary`: Body text (near-white, 87% opacity)
 - `--color-text-secondary`: Supporting text (medium gray, 60% opacity)
 - `--color-text-tertiary`: Hint text (medium gray, 60% opacity minimum for WCAG AA; was 38% = 2.68:1 ratio, now 60% ≥ 4.5:1)
-- `--color-ready`: READY indicator (bright green for dark mode contrast, #22c55e or brighter such as #4ade80; #22c55e on #0a0a0a = 4.85:1, #4ade80 = 7.89:1; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-ready`: READY indicator (bright green for dark mode contrast, #4ade80 recommended; contrast ratio 7.89:1 on #0a0a0a background; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-ready-bg`: READY background (dark green, low opacity, e.g., #16a34a at 20% opacity on #1a1a1a)
 - `--color-warning`: Warning states (amber, adjusted for contrast)
-- `--color-error`: Error text (bright red for dark mode contrast, #ef4444 or brighter such as #f87171; #ef4444 on #0a0a0a = 4.02:1, #f87171 = 5.38:1; #f87171 meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-error`: Error text (bright red for dark mode contrast, #f87171 recommended; contrast ratio 5.38:1 on #0a0a0a background; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-error-bg`: Error banner background (dark red, low opacity)
 - `--color-border`: Default borders (light gray, 12% opacity on dark)
 - `--color-border-focus`: Focused input borders (primary)
@@ -283,7 +283,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 - **populated:** Bottom nav bar (Dashboard tab active) | Header "GrowTracks" | READY badge `(N)` where N > 0 (hidden if 0) | Filter row: dropdown "All Worlds" | toggle group "All / Farms / Providers" | toggle group "All / Active / READY / Harvested" (status filter) | Tracker cards (see card spec below) | Floating action button "+" (opens S-03)
 - **filtered results empty:** Bottom nav bar | Header | Filters applied | Empty state illustration | Heading "No trackers match your filters" | Text "Try adjusting your filters or add a new tracker" | Button "Clear Filters" (resets to All/All/All)
 - **all-ready:** Same as populated; all visible trackers show READY state with green indicator
-- **offline:** Same as populated with banner at top | Icon + text "You're offline. Some features are unavailable offline." | Write actions disabled (Add, Harvest, Replant, Edit, Delete)
+- **offline:** Same as populated with banner at top | Icon + text "You're offline. Some features are unavailable." | Write actions disabled (Add, Harvest, Replant, Edit, Delete)
 - **error:** Bottom nav bar | Header with retry button | Error message "Failed to load trackers" | Button "Try again"
 
 **Tracker card (active):**
@@ -423,7 +423,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 **Purpose:** Display name, language preference, theme toggle, push notification toggle, PWA install guide, logout, account deletion.
 
 **States and copy:**
-- **push on:** Header "Settings" | Back button | Section "Account": display name (read-only, from OAuth profile per FR-02 AC1) | Section "Appearance": toggle "Dark mode" with system preference default (`prefers-color-scheme`) per D-027 | Section "Language": dropdown with "English" | "Indonesian" options (persisted via `PATCH /api/v1/me` per FR-02 AC1) | Section "Notifications": toggle ON with label "Push notifications enabled" | Section "Install": text "Add GrowTracks to your home screen for the best experience" with platform-specific instructions | Button "Log Out" | Button "Delete My Account" (destructive style, bottom)
+- **push on:** Header "Settings" | Back button | Section "Account": display name (read-only, from OAuth profile per FR-02 AC1) | Section "Appearance": toggle "Dark mode" with system preference default (`prefers-color-scheme`) per D-027 | Section "Language": dropdown with "English" | "Indonesian" options (persisted via `PATCH /api/v1/me` per FR-02 AC1) | Section "Notifications": toggle ON with label "Push notifications enabled" | Section "Install": text "Add GrowTracks to your home screen for the best experience" with platform-specific instructions | Section "About": link "About GrowTracks" (navigates to S-09) | Button "Log Out" | Button "Delete My Account" (destructive style, bottom)
 - **push off:** Same; Notifications toggle OFF with label "Push notifications disabled" | Tap toggle → triggers S-08 onboarding flow
 - **push denied:** Same; Notifications toggle OFF and disabled | Help text "Notifications are blocked. Enable them in your browser settings."
 - **unsupported:** Same; Notifications toggle absent | Help text "Push notifications are not supported on this browser. Install the app for notifications." (shows iOS Add to Home Screen guidance if iOS Safari)
@@ -451,7 +451,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 **Purpose:** Explain push notifications, request permission, guide iOS users through Add to Home Screen.
 
 **States and copy:**
-- **default (non-iOS):** Modal heading "Stay notified" | Text "Get notified when your trackers are ready. Notifications are sent approximately every 2 minutes when trackers become READY." | Buttons "Not now" | "Enable Notifications"
+- **default (non-iOS):** Modal heading "Stay notified" | Text "Get notified when your trackers are ready. The system checks approximately every 2 minutes and sends a notification when trackers become READY." | Buttons "Not now" | "Enable Notifications"
 - **iOS-not-installed (iOS Safari, not installed PWA):** Modal heading "Install GrowTracks first" | Text "To receive notifications on iOS, add GrowTracks to your home screen:" | Numbered steps: "1. Tap the Share button in Safari" | "2. Scroll and tap 'Add to Home Screen'" | "3. Open GrowTracks from your home screen" | "4. Enable notifications in Settings" | Button "Got it"
 - **denied:** Modal heading "Notifications blocked" | Text "You've blocked notifications. To enable them:" | Platform-specific instructions | Button "Close"
 - **success:** Modal heading "You're all set!" | Checkmark icon | Text "You'll receive notifications when your trackers are ready." | Button "Done"
@@ -655,7 +655,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 
 ### F-03: Ready → harvest (error: offline)
 1. User on S-02, sees 2 READY trackers
-2. Network goes offline → offline banner appears at top "You're offline. Changes will sync when reconnected."
+2. Network goes offline → offline banner appears at top "You're offline. Some features are unavailable."
 3. "Harvest" buttons are disabled (write actions blocked offline)
 4. User regains connection → offline banner dismisses → buttons re-enabled
 
@@ -712,7 +712,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 2. Service worker caches app shell (HTML, CSS, JS, icons)
 3. User goes offline (airplane mode or no connection)
 4. User opens GrowTracks → service worker serves cached shell → S-02 loads from cache
-5. Offline banner appears "You're offline. Changes will sync when reconnected."
+5. Offline banner appears "You're offline. Some features are unavailable."
 6. Read-only data visible (last cached trackers)
 7. Write actions disabled (Add, Edit, Delete, Harvest, Replant buttons disabled or hidden)
 8. User regains connection → online event fires → banner dismisses → fetch updates → write actions re-enabled
