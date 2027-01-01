@@ -1,13 +1,13 @@
 {
   "version": 1,
   "phase": 1,
-  "task": "T1.7",
-  "role": "designer",
-  "stage": "blocked",
+  "task": "fix/t1.6-spec-issues",
+  "role": "tech-lead",
+  "stage": "in_review",
   "round": 0,
-  "branch": null,
-  "baseCommit": null,
+  "branch": "docs/fix-t1.6-spec-issues",
+  "baseCommit": "da82c12e07d3555c5a3e9f2e95ca61f3b0c71303",
   "lastVerdict": null,
   "gate": false,
-  "note": "T1.7 is Designer + person (combined role); Level 1 orchestrator cannot handle"
+  "note": "Ad-hoc fix for T1.6 spec issues before T1.7 Figma work"
 }
