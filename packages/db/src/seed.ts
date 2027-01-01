@@ -7,10 +7,11 @@
  * Usage: pnpm --filter @growtracks/db run seed:local
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execSync } from 'node:child_process';
+import { ulid } from 'ulid';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -21,16 +22,6 @@ interface CatalogSeedEntry {
   game_item_id: number | null;
   default_duration_seconds: number;
   source: string;
-}
-
-/**
- * Generate ULID-like ID (timestamp + randomness).
- * Using simple timestamp-based ID for seeding; production uses proper ULID library.
- */
-function generateId(): string {
-  const timestamp = Date.now().toString(36);
-  const random = Math.random().toString(36).substring(2, 15);
-  return `${timestamp}${random}`.substring(0, 26).toUpperCase();
 }
 
 /**
@@ -82,7 +73,12 @@ function loadSeedData(): CatalogSeedEntry[] {
  * Execute SQL via wrangler d1 execute.
  */
 function executeSQL(sql: string): string {
-  const tempFile = resolve(__dirname, '../.wrangler/seed-temp.sql');
+  const wranglerDir = resolve(__dirname, '../.wrangler');
+  const tempFile = resolve(wranglerDir, 'seed-temp.sql');
+
+  // Ensure .wrangler directory exists
+  mkdirSync(wranglerDir, { recursive: true });
+
   writeFileSync(tempFile, sql, 'utf-8');
 
   try {
@@ -130,7 +126,7 @@ function seedCatalog() {
   const insertStatements: string[] = [];
 
   for (const entry of entries) {
-    const id = generateId();
+    const id = ulid();
     const escapedName = entry.name.replace(/'/g, "''");
     const escapedSource = entry.source.replace(/'/g, "''");
     const gameItemId = entry.game_item_id === null ? 'NULL' : entry.game_item_id;

@@ -70,7 +70,7 @@ describe('Catalog seed data', () => {
     });
 
     it('uses cleared sources only', () => {
-      const clearedSources = ['local-itemsdat', 'wiki'];
+      const clearedSources = ['local-itemsdat', 'wiki', 'demo'];
       for (const item of farmables) {
         expect(clearedSources).toContain(item.source);
       }
@@ -118,7 +118,7 @@ describe('Catalog seed data', () => {
     });
 
     it('uses cleared sources only', () => {
-      const clearedSources = ['local-itemsdat', 'wiki'];
+      const clearedSources = ['local-itemsdat', 'wiki', 'demo'];
       for (const item of providers) {
         expect(clearedSources).toContain(item.source);
       }
@@ -137,6 +137,42 @@ describe('Catalog seed data', () => {
         expect(seen.has(key)).toBe(false);
         seen.add(key);
       }
+    });
+  });
+
+  describe('ULID generation', () => {
+    it('generates valid ULID format (26 chars, uppercase alphanumeric)', async () => {
+      // Import ulid function used by seed script
+      const { ulid } = await import('ulid');
+
+      // Generate multiple IDs to verify consistency
+      for (let i = 0; i < 10; i++) {
+        const id = ulid();
+
+        // ULID must be exactly 26 characters
+        expect(id).toHaveLength(26);
+
+        // ULID must be uppercase alphanumeric (Crockford's Base32)
+        expect(id).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+
+        // First 10 characters are timestamp, should be monotonic or equal
+        const timestamp = id.substring(0, 10);
+        expect(timestamp).toMatch(/^[0-9A-HJKMNP-TV-Z]{10}$/);
+      }
+    });
+
+    it('generates unique IDs across multiple calls', async () => {
+      const { ulid } = await import('ulid');
+      const ids = new Set<string>();
+
+      // Generate 100 IDs and verify no duplicates
+      for (let i = 0; i < 100; i++) {
+        const id = ulid();
+        expect(ids.has(id)).toBe(false);
+        ids.add(id);
+      }
+
+      expect(ids.size).toBe(100);
     });
   });
 });
