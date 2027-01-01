@@ -479,7 +479,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 - **Data Sources heading:** "Credits"
 - **Data sources text:** "Item data (names, grow times) is derived from local items.dat files, used under the terms of Ubisoft's FAQ 977 for non-commercial companion apps. Factual information (world name rules, duration formulas) is sourced from the Growtopia Fandom Wiki under CC-BY-SA."
 - **Privacy heading:** "Your Privacy"
-- **Privacy text:** "GrowTracks stores only your provider ID, display name, and optional avatar URL from Discord or Google. We do not collect email addresses, analytics, or telemetry. Push notification subscriptions are stored only to send you notifications about your trackers. You can delete your account and all data at any time from Settings."
+- **Privacy text:** "GrowTracks stores your profile data (provider ID, display name, and optional avatar URL from Discord or Google), your worlds, your trackers, and push notification subscriptions. We do not collect email addresses, analytics, or telemetry. You can delete your account and all data at any time from Settings."
 - **License heading:** "Open Source"
 - **License text:** "GrowTracks is released under the MIT License. View the source code on GitHub: [github.com/Archeeell/GrowTracks]"
 
@@ -500,7 +500,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 - **forbidden:** Header "Catalog Management" | Error "Access denied" | Text "You do not have permission to access this page." | Button "Go to Dashboard"
 
 **Add item inline form:**
-- Heading "Add Catalog Item" | Fields: "Name" (1-80 chars) | "Kind" dropdown (Farmable | Provider) | "Duration" (natural language, 31s–365d) | "Source" (max 100 chars, e.g., "wiki", "local-itemsdat") | Buttons "Cancel" | "Add"
+- Heading "Add Catalog Item" | Fields: "Name" (1-80 chars) | "Kind" dropdown (Farmable | Provider) | "Duration" (natural language, 31s–365d) | "Source" (max 64 chars, e.g., "wiki", "local-itemsdat") | Buttons "Cancel" | "Add"
 
 **Edit item inline form:**
 - Same as add form; name and kind are read-only | Additional toggle "Active" (activates/deactivates)

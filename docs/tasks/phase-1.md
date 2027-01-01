@@ -14,4 +14,5 @@
 | T1.6 | Designer | Specs for every screen and flow; settle O-010 | Each row has states, copy (EN), status `Spec` or beyond |
 | T1.7 | Designer + person | Build Figma screens, link nodes, extract tokens spec | Priority screens (S-01, S-02, S-03) `Design-ready` |
 | T1.8 | QA | Acceptance test skeletons from PRD ACs; `tests/acceptance/README.md` mapping | Every AC listed with a test or manual-check entry |
-| T1.9 | Tech Lead | Exit review and gate summary | Phase 1 exit criteria marked with evidence |
+| T1.9 | DevOps | Upgrade gitleaks-action to current release and add `.gitleaks.toml` (M-1 from T0.6) | Gitleaks v8.2x+ running; custom rules added; full-history scan completed |
+| T1.10 | Tech Lead | Exit review and gate summary | Phase 1 exit criteria marked with evidence |
