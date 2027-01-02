@@ -1,0 +1,127 @@
+# GrowTracks Gitleaks Configuration
+# Extends default Gitleaks v8.x ruleset with project-specific patterns
+# See: https://github.com/gitleaks/gitleaks
+
+title = "GrowTracks Secret Detection"
+
+# Extend (not replace) the default Gitleaks ruleset
+[extend]
+useDefault = true
+
+# Custom rule: VAPID private key (JWK format)
+# VAPID keys are JWK objects with a "d" field (private key component)
+# Example: {"kty":"EC","crv":"P-256","x":"...","y":"...","d":"BASE64URL"}
+[[rules]]
+id = "growtracks-vapid-private-key"
+description = "VAPID private key (JWK 'd' field)"
+regex = '''["']d["']\s*:\s*["'][A-Za-z0-9_-]{30,}["']'''
+tags = ["vapid", "jwk", "private-key"]
+[[rules.entropies]]
+  Min = "4.5"
+  Max = "8.0"
+
+# Custom rule: Spike admin token (throwaway but still sensitive)
+# Used in spikes/push/ for temporary test endpoints
+[[rules]]
+id = "growtracks-spike-admin-token"
+description = "Spike admin token (SPIKE_ADMIN_TOKEN)"
+regex = '''(?i)(spike_admin_token\s*[=:]\s*["']?)([a-z0-9_-]{20,})'''
+secretGroup = 2
+tags = ["spike", "admin", "bearer-token"]
+
+# Custom rule: Discord client secret
+# Discord OAuth client secrets (32 hex chars or base64-like)
+[[rules]]
+id = "growtracks-discord-client-secret"
+description = "Discord OAuth client secret"
+regex = '''(?i)(discord_client_secret\s*[=:]\s*["']?)([a-z0-9_-]{32,})'''
+secretGroup = 2
+tags = ["discord", "oauth", "client-secret"]
+[[rules.entropies]]
+  Min = "4.0"
+  Max = "8.0"
+
+# Custom rule: Google OAuth client secret
+# Google OAuth client secrets (GOCSPX- prefix or generic pattern)
+[[rules]]
+id = "growtracks-google-client-secret"
+description = "Google OAuth client secret"
+regex = '''(?i)(google_client_secret\s*[=:]\s*["']?)(GOCSPX-[a-zA-Z0-9_-]{28}|[a-zA-Z0-9_-]{24,})'''
+secretGroup = 2
+tags = ["google", "oauth", "client-secret"]
+
+# Custom rule: Cookie signing secret
+# Random secrets for HMAC signing (typically 32+ bytes base64/hex)
+[[rules]]
+id = "growtracks-cookie-signing-secret"
+description = "Cookie signing secret (COOKIE_SIGNING_SECRET)"
+regex = '''(?i)(cookie_signing_secret\s*[=:]\s*["']?)([a-z0-9+/=_-]{40,})'''
+secretGroup = 2
+tags = ["cookie", "hmac", "signing-secret"]
+[[rules.entropies]]
+  Min = "4.5"
+  Max = "8.0"
+
+# Custom rule: Cloudflare API token
+# Cloudflare API tokens and account IDs
+[[rules]]
+id = "growtracks-cloudflare-api-token"
+description = "Cloudflare API token"
+regex = '''(?i)(cloudflare[_-]?api[_-]?token|cf[_-]?token|wrangler[_-]?api[_-]?token)\s*[=:]\s*["']?([a-z0-9_-]{40,})'''
+secretGroup = 2
+tags = ["cloudflare", "api-token"]
+
+# Custom rule: Push subscription endpoints with keys
+# Web Push subscription objects containing endpoint + p256dh + auth
+[[rules]]
+id = "growtracks-push-subscription"
+description = "Web Push subscription with endpoint and keys"
+regex = '''["']endpoint["']\s*:\s*["']https://[^"']+["'][\s\S]{0,200}["'](p256dh|auth)["']\s*:\s*["'][A-Za-z0-9_-]{20,}["']'''
+tags = ["push", "subscription", "endpoint"]
+
+# Custom rule: Admin OAuth IDs (sensitive for privilege escalation)
+# Comma-separated provider:id pairs identifying admin users
+[[rules]]
+id = "growtracks-admin-oauth-ids"
+description = "Admin OAuth IDs (ADMIN_OAUTH_IDS)"
+regex = '''(?i)(admin_oauth_ids\s*[=:]\s*["']?)((?:discord|google):\d{15,}(?:,(?:discord|google):\d{15,})*)'''
+secretGroup = 2
+tags = ["admin", "oauth", "privilege"]
+
+# Allowlist configuration (single section for all allowlists)
+[allowlist]
+description = "Project-specific allowlist rules"
+
+# Template files, test files, and documentation
+paths = [
+  '''\.env\.example$''',
+  '''\.dev\.vars\.example$''',
+  '''docs/.*\.md$''',
+  '''README\.md$''',
+  '''^\.github/.*\.md$''',
+  '''spikes/push/src/.*\.ts$''',
+  '''.*\.test\.ts$''',
+  '''.*\.spec\.ts$''',
+  '''tests/.*\.ts$''',
+  '''pnpm-lock\.yaml$''',
+  '''package-lock\.json$''',
+  '''node_modules/''',
+]
+
+# Common non-secret patterns and documentation examples
+regexes = [
+  '''example\.com''',
+  '''your-.*-here''',
+  '''<[A-Z_]+>''',
+  '''REPLACE_ME''',
+  '''YOUR_[A-Z_]+''',
+  '''env\.(SPIKE_ADMIN_TOKEN|VAPID_|DISCORD_|GOOGLE_)''',
+  '''localhost''',
+  '''127\.0\.0\.1''',
+  '''0\.0\.0\.0''',
+  '''http://''',
+  '''https://cdn\.discordapp\.com''',
+  '''https://lh3\.googleusercontent\.com''',
+  '''mailto:.*@example\.com''',
+  '''[a-f0-9]{40,}''',  # Git commit SHAs
+]
