@@ -5,15 +5,22 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (T1.8 review).
+- **Last role:** QA (T1.8 rework).
 - **Branch:** `test/t1.8-acceptance-skeletons`
-- **Last session summary:** T1.8 round 1 review complete (Tech Lead verdict: REWORK). Found 1 Blocker: QA role edited `docs/state.json` (orchestrator-only file per AGENTS.md). Implementation quality excellent: 40/40 ACs mapped (26 automated tests, 14 manual checks), comprehensive README mapping table, detailed test skeletons with TODO steps. Completion criterion met. Review file: `docs/reviews/T1.8-r1.md`.
+- **Last session summary:** T1.8 Blocker #1 fixed (commit `c60f148`). Reverted `docs/state.json` to base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` state (orchestrator-only file per AGENTS.md). Implementation work (11 test skeleton files, comprehensive README mapping table) unchanged. Verified `pnpm run check` green (39/39 tests). Ready for Tech Lead round 2 review.
 
 ## Next task
 
-**QA**: Fix T1.8 Blocker #1 on branch `test/t1.8-acceptance-skeletons`. Revert `docs/state.json` to base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` state. Then request Tech Lead round 2 review.
+**Tech Lead**: Round 2 review of T1.8 rework on branch `test/t1.8-acceptance-skeletons` (commit `c60f148`). Verify Blocker #1 resolved: `docs/state.json` reverted to base commit state. Implementation work should remain unchanged from round 1.
 
 ## Done since the last gate
+
+- **T1.8 rework complete — QA (`test/t1.8-acceptance-skeletons`, commit `c60f148`, ready for Tech Lead round 2 review):**
+  - Fixed **Blocker #1** from round 1 review: reverted `docs/state.json` to base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` state (orchestrator-only file per AGENTS.md).
+  - Implementation work unchanged from round 1 commit `8fc44c3`: 11 test skeleton files with detailed TODO steps, comprehensive README mapping table (165 lines), 40/40 ACs mapped (26 automated tests, 14 manual checks).
+  - Completion criterion still met: "Every AC listed with a test or manual-check entry" — all 40 ACs mapped in README.md table.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 39/39 tests, build).
+  - Verified `git diff c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9 -- docs/state.json` returns empty (only trailing newline diff).
 
 - **T1.8 round 1 review — Tech Lead REWORK (`docs/reviews/T1.8-r1.md` on `test/t1.8-acceptance-skeletons`):**
   - Reviewed QA implementation against base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` (commits `8c4558d`, `8fc44c3`, `2c2a7bf`, `2ea831a`).
