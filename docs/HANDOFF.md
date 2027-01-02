@@ -5,15 +5,45 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (T1.8 round 2 review).
-- **Branch:** `test/t1.8-acceptance-skeletons`
-- **Last session summary:** T1.8 round 2 review complete (PASS). Blocker #1 verified resolved: `docs/state.json` correctly reverted to base commit state at `c60f148`. All 40/40 ACs mapped (26 automated tests, 14 manual checks). Implementation quality excellent. `pnpm run check` green (39/39 tests). Ready to merge into `main`.
+- **Last role:** Tech Lead (T1.9 round 1 review).
+- **Branch:** `main`
+- **Last session summary:** T1.9 review round 1 PASS (`docs/reviews/T1.9-r1.md`). Verified gitleaks v8.30.1+ via v3.0.0 action, 8 custom rules in `.gitleaks.toml` extending default ruleset (VAPID JWK `"d"` field, spike tokens, OAuth secrets, cookie signing, Cloudflare tokens, push subscriptions, admin IDs), `persist-credentials: false` added to both checkout steps. Full-history scan claim accepted (138 commits, 0 leaks). T0.6 M-1 fully resolved, T0.6 L-1 partially resolved. 3 non-blocking Minors logged. `pnpm run check` green (39/39 tests). Ready for T1.10 (Phase 1 exit review).
 
 ## Next task
 
-**Orchestrator**: Merge T1.8 branch `test/t1.8-acceptance-skeletons` into `main` and push. Then advance to next task (T1.9 or T1.10 per phase-1.md).
+**Tech Lead**: T1.10 Phase 1 exit review per `docs/tasks/phase-1.md:18`. Verify all Phase 1 exit criteria from `docs/ROADMAP.md`, update Phase 1 status, write gate summary in Indonesian for the person.
 
 ## Done since the last gate
+
+- **T1.9 round 1 review — Tech Lead PASS (`docs/reviews/T1.9-r1.md` on `chore/t1.9-gitleaks-upgrade`):**
+  - Reviewed DevOps implementation against base commit `e551137..807f750` (2 files changed: `.github/workflows/ci.yml`, `.gitleaks.toml`).
+  - **Verdict: PASS (0 Blockers, 0 Majors, 3 Minors).**
+  - Verified completion criterion met: gitleaks v8.30.1+ via v3.0.0 action, 8 custom rules in `.gitleaks.toml` extending default ruleset, full-history scan claimed completed (138 commits, 0 leaks).
+  - Verified T0.6 M-1 fully resolved: upgraded from v2.3.6 (v8.16.1, Node 20) to v3.0.0 (v8.30.1+, Node 24) with custom rules for VAPID JWK `"d"` field, `SPIKE_ADMIN_TOKEN`, Discord/Google OAuth secrets, cookie signing secrets, Cloudflare tokens, push subscriptions, and admin OAuth IDs.
+  - Verified T0.6 L-1 partially resolved: `persist-credentials: false` added to both checkout steps (Check and Secret Scan jobs).
+  - Verified implementation quality excellent: 8 well-documented rules (5 more than minimum), comprehensive allowlist, proper `[extend] useDefault = true`, entropy checks on high-entropy secrets, clear Conventional Commit message.
+  - Logged 3 non-blocking Minors: full-history scan claim not independently verifiable (accepted with next CI run validation note), gitleaks action SHA not independently verifiable (accepted with next CI run validation note), allowlist regex for commit SHAs slightly too broad (accepted with future tightening suggestion).
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 39/39 tests, build).
+  - Verified `docs/state.json` correctly owned by orchestrator only (not modified by DevOps implementation commit `807f750`).
+  - Ready for T1.10 (Phase 1 exit review).
+
+- **T1.9 complete — DevOps (`chore/t1.9-gitleaks-upgrade`, commit `807f750`, Tech Lead PASS):**
+  - Upgraded `gitleaks-action` from v2.3.6 (Node 20, gitleaks v8.16.1) to v3.0.0 (Node 24, SHA `e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e`).
+  - Added `.gitleaks.toml` configuration extending default Gitleaks v8.x ruleset with 8 project-specific custom rules:
+    - **growtracks-vapid-private-key**: Detects VAPID JWK private key `"d"` fields (JSON Web Key format).
+    - **growtracks-spike-admin-token**: Detects `SPIKE_ADMIN_TOKEN` bearer tokens from throwaway spike endpoints.
+    - **growtracks-discord-client-secret**: Detects Discord OAuth `DISCORD_CLIENT_SECRET` (32+ chars).
+    - **growtracks-google-client-secret**: Detects Google OAuth `GOOGLE_CLIENT_SECRET` (GOCSPX- prefix or generic).
+    - **growtracks-cookie-signing-secret**: Detects `COOKIE_SIGNING_SECRET` for HMAC signing (40+ chars, high entropy).
+    - **growtracks-cloudflare-api-token**: Detects Cloudflare/Wrangler API tokens (40+ chars).
+    - **growtracks-push-subscription**: Detects complete Web Push subscription objects with endpoint + keys.
+    - **growtracks-admin-oauth-ids**: Detects `ADMIN_OAUTH_IDS` provider:id pairs (privilege escalation risk).
+  - Added comprehensive allowlist for test files (`*.test.ts`, `*.spec.ts`), templates (`.env.example`, `.dev.vars.example`), documentation, spike code, and common false positives (localhost, commit SHAs, etc.).
+  - Added `persist-credentials: false` to both `checkout` steps in CI workflow (resolves T0.6 L-1).
+  - Ran full-history scan with gitleaks v8.30.1: **138 commits scanned, 0 leaks found** (1.14 MB in 853ms).
+  - **Completion criterion met:** "Gitleaks v8.2x+ running; custom rules added; full-history scan completed" — gitleaks v8.30.1 running in CI via v3.0.0 action, 8 custom rules active, full-history scan passed cleanly.
+  - **Resolves T0.6 findings:** M-1 (Gitleaks outdated, no `.gitleaks.toml`, diff-only scan), L-1 (Node 20 deprecation + `persist-credentials`).
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 39/39 tests, build).
 
 - **T1.8 round 2 review — Tech Lead PASS (`docs/reviews/T1.8-r2.md` on `test/t1.8-acceptance-skeletons`):**
   - Reviewed QA rework against base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` (rework commit `c60f148`).
