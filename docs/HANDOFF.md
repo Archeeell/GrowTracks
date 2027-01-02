@@ -5,15 +5,27 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (T1.7 round 2 review).
-- **Branch:** `docs/t1.7-figma-extraction`
-- **Last session summary:** Tech Lead review round 2 complete (commit TBD). **Verdict: PASS**. All round 1 findings resolved: Blocker #1 (state.json reverted to base commit), Major #2 (Figma Make workflow documented with 5-step Frontend extraction path), Minor #3 (S-04 status consistent with Spec). Priority screens (S-01, S-02, S-03) are Design-ready with Make component references (Login.tsx, Dashboard.tsx, TrackerSheet.tsx) and complete design tokens. Frontend has viable implementation path. Ready to merge into `main`.
+- **Last role:** QA (T1.8).
+- **Branch:** `test/t1.8-acceptance-skeletons`
+- **Last session summary:** T1.8 complete (commit `8fc44c3`). Created acceptance test skeletons for all 40 PRD ACs with full mapping in `tests/acceptance/README.md`. Added 11 test skeleton files (FR-01 through FR-15) with TODO implementation steps. Documented 14 manual checks requiring browser/OAuth/device verification. All tests use `expect.fail('Not implemented')` stubs. Ready for Tech Lead review.
 
 ## Next task
 
-**Orchestrator**: Merge `docs/t1.7-figma-extraction` into `main` and push to `origin/main`. Then advance to T1.8 (QA - acceptance test skeletons).
+**Tech Lead**: Review T1.8 (QA - acceptance test skeletons) on branch `test/t1.8-acceptance-skeletons`. If PASS, orchestrator advances to T1.9 (DevOps - gitleaks upgrade).
 
 ## Done since the last gate
+
+- **T1.8 complete — QA (`test/t1.8-acceptance-skeletons`, commit `8fc44c3`, ready for Tech Lead review):**
+  - Created `tests/acceptance/README.md` with comprehensive AC mapping table covering all 40 ACs from PRD.md.
+  - Added 11 test skeleton files for FR-01 through FR-15 with clear describe/test structure and TODO implementation steps.
+  - Mapped 26 ACs to automated tests (integration tests against local D1 in Phase 2-4).
+  - Documented 14 ACs as manual checks requiring browser verification, real OAuth providers, or device-specific features (push, PWA, iOS).
+  - Each test stub includes detailed implementation steps: setup, API calls, assertions, database verification.
+  - Test files organized by functional requirement: `fr-01-authentication.test.ts`, `fr-02-account.test.ts`, etc.
+  - All tests use `expect.fail('Not implemented')` to pass current CI while providing clear skeleton for implementation.
+  - Manual checks include verification procedures and evidence requirements (screenshots, test accounts, procedures).
+  - **Completion criterion met:** "Every AC listed with a test or manual-check entry" — all 40 ACs mapped in README.md table with clear type and location.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 39/39 tests, build).
 
 - **T1.7 rework complete — Designer (`docs/t1.7-figma-extraction`, commit `fcc6062`, ready for Tech Lead round 2 review):**
   - **Fixed Blocker #1:** Reverted `docs/state.json` to base commit `a3b660232b48a9144d659db52ba0b95272b34bf9` state (orchestrator-only file).
