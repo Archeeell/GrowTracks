@@ -3,7 +3,7 @@
   "phase": 1,
   "task": "T1.8",
   "role": "qa",
-  "stage": "in_progress",
+  "stage": "in_review",
   "round": 0,
   "branch": "test/t1.8-acceptance-skeletons",
   "baseCommit": "c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9",
