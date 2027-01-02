@@ -5,15 +5,25 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** QA (T1.8 rework).
+- **Last role:** Tech Lead (T1.8 round 2 review).
 - **Branch:** `test/t1.8-acceptance-skeletons`
-- **Last session summary:** T1.8 Blocker #1 fixed (commit `c60f148`). Reverted `docs/state.json` to base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` state (orchestrator-only file per AGENTS.md). Implementation work (11 test skeleton files, comprehensive README mapping table) unchanged. Verified `pnpm run check` green (39/39 tests). Ready for Tech Lead round 2 review.
+- **Last session summary:** T1.8 round 2 review complete (PASS). Blocker #1 verified resolved: `docs/state.json` correctly reverted to base commit state at `c60f148`. All 40/40 ACs mapped (26 automated tests, 14 manual checks). Implementation quality excellent. `pnpm run check` green (39/39 tests). Ready to merge into `main`.
 
 ## Next task
 
-**Tech Lead**: Round 2 review of T1.8 rework on branch `test/t1.8-acceptance-skeletons` (commit `c60f148`). Verify Blocker #1 resolved: `docs/state.json` reverted to base commit state. Implementation work should remain unchanged from round 1.
+**Orchestrator**: Merge T1.8 branch `test/t1.8-acceptance-skeletons` into `main` and push. Then advance to next task (T1.9 or T1.10 per phase-1.md).
 
 ## Done since the last gate
+
+- **T1.8 round 2 review — Tech Lead PASS (`docs/reviews/T1.8-r2.md` on `test/t1.8-acceptance-skeletons`):**
+  - Reviewed QA rework against base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` (rework commit `c60f148`).
+  - **Verdict: PASS (0 Blockers, 0 Majors, 0 Minors).**
+  - Verified **Blocker #1 resolved**: `docs/state.json` correctly reverted to base commit state at commit `c60f148` (only trailing newline diff, cosmetic). Commits after c60f148 (`9ad693f`, etc.) are legitimate orchestrator updates.
+  - Verified completion criterion met: all 40/40 ACs mapped (26 automated tests, 14 manual checks).
+  - Verified implementation quality excellent: 11 test skeleton files with detailed TODO steps, comprehensive README mapping table (165 lines), appropriate test vs. manual split.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 4/4 files & 39/39 tests, build).
+  - Implementation work unchanged from round 1 (test skeletons + README intact).
+  - Ready to merge into `main`.
 
 - **T1.8 rework complete — QA (`test/t1.8-acceptance-skeletons`, commit `c60f148`, ready for Tech Lead round 2 review):**
   - Fixed **Blocker #1** from round 1 review: reverted `docs/state.json` to base commit `c053c7a1e6e8f6b8a988ae012dd83e4cd57f66f9` state (orchestrator-only file per AGENTS.md).
