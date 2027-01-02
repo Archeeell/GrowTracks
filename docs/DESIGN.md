@@ -15,7 +15,9 @@ Owner: Designer role. Visuals live in Figma (read through Figma MCP). This file 
 
 ## Figma file
 
-Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Components`, `Screens`, `Flows`.
+Link: [GrowTracks Figma Make](https://www.figma.com/make/KWIuY2I6PjKTqg5WCwD2d7/main--ui-ux-pro-max-skills-). 
+
+**Note:** This is a Figma Make file (interactive React prototype) containing complete component implementations with design tokens. Node ID `0:1` references the entire Make project. Individual screen components are accessible through the source files listed in the file structure.
 
 ## Decision: O-010 Dark mode in MVP
 
@@ -33,6 +35,8 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 ## Token specifications
 
 **Extract once to `apps/web/src/styles/tokens.css` as CSS custom properties. Re-extract only when Designer notes changes here.**
+
+**Extraction status (2027-01-02):** Tokens extracted from Figma Make (`KWIuY2I6PjKTqg5WCwD2d7/src/index.css`) to `apps/web/src/styles/tokens.css`. All color roles (light/dark), typography, spacing, radii, shadows, and transitions implemented as CSS custom properties. Includes WCAG 2.2 AA compliant contrast ratios and reduced motion support.
 
 ### Color roles (semantic, themable)
 
@@ -147,10 +151,10 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 
 | ID | Screen | Route | Purpose | Required states | Figma node | Status |
 |---|---|---|---|---|---|---|
-| S-01 | Login | `/login` | Discord and Google sign-in, disclaimer link | default, redirecting, error | _TBD_ | Spec |
-| S-02 | Dashboard | `/` | All trackers: READY first, countdowns, filters, READY count | loading, empty, populated, all-ready, offline, error | _TBD_ | Spec |
-| S-03 | Add or edit tracker | sheet on `/` | World pick or create, item picker, duration default/custom, start now or earlier, label | default, validating, quota reached, saving, error | _TBD_ | Spec |
-| S-04 | Item picker | component of S-03 | Search, Farmable and Provider tabs, default duration shown | loading, results, no results | _TBD_ | Spec |
+| S-01 | Login | `/login` | Discord and Google sign-in, disclaimer link | default, redirecting, error | `0:1` (`Login.tsx`) | Design-ready |
+| S-02 | Dashboard | `/` | All trackers: READY first, countdowns, filters, READY count | loading, empty, populated, all-ready, offline, error | `0:1` (`Dashboard.tsx`) | Design-ready |
+| S-03 | Add or edit tracker | sheet on `/` | World pick or create, item picker, duration default/custom, start now or earlier, label | default, validating, quota reached, saving, error | `0:1` (`TrackerSheet.tsx`) | Design-ready |
+| S-04 | Item picker | component of S-03 | Search, Farmable and Provider tabs, default duration shown | loading, results, no results | `0:1` (`ItemPicker.tsx`) | Spec |
 | S-05 | Worlds | `/worlds` | List worlds with tracker counts, rename, delete | loading, empty, populated, confirm delete | _TBD_ | Spec |
 | S-06 | World detail | `/worlds/:id` | Trackers of one world | loading, empty, populated | _TBD_ | Spec |
 | S-07 | Settings | `/settings` | Language, notifications toggle, install guide, logout, delete account | push on, push off, push denied, unsupported | _TBD_ | Spec |

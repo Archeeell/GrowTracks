@@ -1,0 +1,165 @@
+/* GrowTracks Design Tokens
+ * Extracted from Figma Make design (2027-01-02)
+ * Authority: docs/DESIGN.md Token specifications
+ */
+
+/* ========================================
+ * Light Theme (Default)
+ * ======================================== */
+:root {
+  color-scheme: light;
+
+  /* Color roles - Light theme */
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-variant: #f1f5f9;
+  --color-primary: #0f766e;
+  --color-primary-hover: #0d665f;
+  --color-on-primary: #ffffff;
+  --color-secondary: #64748b;
+  --color-text-primary: rgba(0, 0, 0, 0.87);
+  --color-text-secondary: rgba(0, 0, 0, 0.6);
+  --color-text-tertiary: rgba(0, 0, 0, 0.6);
+  --color-ready: #166534;
+  --color-ready-bg: #dcfce7;
+  --color-warning: #92400e;
+  --color-error: #991b1b;
+  --color-error-bg: #fee2e2;
+  --color-border: rgba(0, 0, 0, 0.12);
+  --color-border-focus: #0f766e;
+  --color-divider: rgba(0, 0, 0, 0.06);
+  --color-overlay: rgba(0, 0, 0, 0.5);
+
+  /* Typography */
+  --font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-xs: 0.75rem; /* 12px */
+  --font-size-sm: 0.875rem; /* 14px */
+  --font-size-base: 1rem; /* 16px */
+  --font-size-lg: 1.125rem; /* 18px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.25;
+  --line-height-normal: 1.5;
+  --line-height-relaxed: 1.75;
+
+  /* Spacing scale (8px base) */
+  --spacing-xs: 0.25rem; /* 4px */
+  --spacing-sm: 0.5rem; /* 8px */
+  --spacing-md: 1rem; /* 16px */
+  --spacing-lg: 1.5rem; /* 24px */
+  --spacing-xl: 2rem; /* 32px */
+  --spacing-2xl: 3rem; /* 48px */
+  --spacing-3xl: 4rem; /* 64px */
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.15);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.2);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+  --transition-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Touch targets */
+  --touch-target-min: 44px;
+  --touch-target-spacing: 8px;
+}
+
+/* ========================================
+ * Dark Theme (Auto - prefers-color-scheme)
+ * ======================================== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+
+    /* Color roles - Dark theme */
+    --color-background: #0a0a0a;
+    --color-surface: #1a1a1a;
+    --color-surface-variant: #262626;
+    --color-primary: #2dd4bf;
+    --color-primary-hover: #5eead4;
+    --color-on-primary: #042f2e;
+    --color-secondary: #94a3b8;
+    --color-text-primary: rgba(255, 255, 255, 0.87);
+    --color-text-secondary: rgba(255, 255, 255, 0.6);
+    --color-text-tertiary: rgba(255, 255, 255, 0.6);
+    --color-ready: #4ade80;
+    --color-ready-bg: rgba(22, 163, 74, 0.2);
+    --color-warning: #fbbf24;
+    --color-error: #f87171;
+    --color-error-bg: rgba(248, 113, 113, 0.15);
+    --color-border: rgba(255, 255, 255, 0.12);
+    --color-border-focus: #2dd4bf;
+    --color-divider: rgba(255, 255, 255, 0.06);
+    --color-overlay: rgba(0, 0, 0, 0.7);
+  }
+}
+
+/* ========================================
+ * Dark Theme (Manual toggle)
+ * ======================================== */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Color roles - Dark theme */
+  --color-background: #0a0a0a;
+  --color-surface: #1a1a1a;
+  --color-surface-variant: #262626;
+  --color-primary: #2dd4bf;
+  --color-primary-hover: #5eead4;
+  --color-on-primary: #042f2e;
+  --color-secondary: #94a3b8;
+  --color-text-primary: rgba(255, 255, 255, 0.87);
+  --color-text-secondary: rgba(255, 255, 255, 0.6);
+  --color-text-tertiary: rgba(255, 255, 255, 0.6);
+  --color-ready: #4ade80;
+  --color-ready-bg: rgba(22, 163, 74, 0.2);
+  --color-warning: #fbbf24;
+  --color-error: #f87171;
+  --color-error-bg: rgba(248, 113, 113, 0.15);
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-border-focus: #2dd4bf;
+  --color-divider: rgba(255, 255, 255, 0.06);
+  --color-overlay: rgba(0, 0, 0, 0.7);
+}
+
+/* ========================================
+ * Reduced Motion Support
+ * ======================================== */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-normal: 0ms;
+    --transition-slow: 0ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ========================================
+ * Breakpoints (Mobile-first)
+ * ======================================== */
+/* Baseline: 360px (mobile-first design, no media query needed) */
+/* Small tablet: min-width: 640px */
+/* Tablet: min-width: 768px */
+/* Desktop: min-width: 1024px (optional, low priority for MVP) */
