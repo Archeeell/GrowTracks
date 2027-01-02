@@ -15,7 +15,21 @@ Owner: Designer role. Visuals live in Figma (read through Figma MCP). This file 
 
 ## Figma file
 
-Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Components`, `Screens`, `Flows`.
+Link: [GrowTracks Figma Make](https://www.figma.com/make/KWIuY2I6PjKTqg5WCwD2d7/main--ui-ux-pro-max-skills-). 
+
+**Important:** This is a Figma Make file (interactive React prototype), not a traditional Figma Design file. Make files contain actual React source code and design tokens, but do not support traditional per-screen node ID extraction via Figma MCP tools like `get_metadata` or `get_design_context`.
+
+### Frontend extraction workflow for Make files
+
+Since Make files are React projects, Frontend should access designs through:
+
+1. **Visual reference:** Open the Make file URL in browser to interact with the live prototype and see all states
+2. **Design tokens:** Use the extracted `apps/web/src/styles/tokens.css` (already extracted from Make's source)
+3. **Component structure:** Reference the screen component file names noted in the inventory table (Login.tsx, Dashboard.tsx, etc.) as a guide for how screens are organized in the Make project
+4. **Live inspection:** Use browser DevTools on the running Make prototype to inspect spacing, layout, and interactions
+5. **Screenshots:** Take screenshots of each screen state from the Make prototype for static reference during implementation
+
+The screen inventory table below references Make source files (e.g., `Login.tsx`) rather than traditional node IDs. The file key `KWIuY2I6PjKTqg5WCwD2d7` is used only for accessing the full Make project in browser.
 
 ## Decision: O-010 Dark mode in MVP
 
@@ -33,6 +47,8 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 ## Token specifications
 
 **Extract once to `apps/web/src/styles/tokens.css` as CSS custom properties. Re-extract only when Designer notes changes here.**
+
+**Extraction status (2027-01-02):** Tokens extracted from Figma Make (`KWIuY2I6PjKTqg5WCwD2d7/src/index.css`) to `apps/web/src/styles/tokens.css`. All color roles (light/dark), typography, spacing, radii, shadows, and transitions implemented as CSS custom properties. Includes WCAG 2.2 AA compliant contrast ratios and reduced motion support.
 
 ### Color roles (semantic, themable)
 
@@ -145,11 +161,11 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 
 ## Screen inventory
 
-| ID | Screen | Route | Purpose | Required states | Figma node | Status |
+| ID | Screen | Route | Purpose | Required states | Figma reference | Status |
 |---|---|---|---|---|---|---|
-| S-01 | Login | `/login` | Discord and Google sign-in, disclaimer link | default, redirecting, error | _TBD_ | Spec |
-| S-02 | Dashboard | `/` | All trackers: READY first, countdowns, filters, READY count | loading, empty, populated, all-ready, offline, error | _TBD_ | Spec |
-| S-03 | Add or edit tracker | sheet on `/` | World pick or create, item picker, duration default/custom, start now or earlier, label | default, validating, quota reached, saving, error | _TBD_ | Spec |
+| S-01 | Login | `/login` | Discord and Google sign-in, disclaimer link | default, redirecting, error | Make: `Login.tsx` | Design-ready |
+| S-02 | Dashboard | `/` | All trackers: READY first, countdowns, filters, READY count | loading, empty, populated, all-ready, offline, error | Make: `Dashboard.tsx` | Design-ready |
+| S-03 | Add or edit tracker | sheet on `/` | World pick or create, item picker, duration default/custom, start now or earlier, label | default, validating, quota reached, saving, error | Make: `TrackerSheet.tsx` | Design-ready |
 | S-04 | Item picker | component of S-03 | Search, Farmable and Provider tabs, default duration shown | loading, results, no results | _TBD_ | Spec |
 | S-05 | Worlds | `/worlds` | List worlds with tracker counts, rename, delete | loading, empty, populated, confirm delete | _TBD_ | Spec |
 | S-06 | World detail | `/worlds/:id` | Trackers of one world | loading, empty, populated | _TBD_ | Spec |
@@ -160,6 +176,8 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 | S-11 | Error pages | any | Not found, offline, unexpected error | per type | _TBD_ | Spec |
 
 Status values: `Spec` → `In Figma` → `Design-ready` → `Implemented` → `Verified`.
+
+**Figma reference format:** "Make: ComponentName.tsx" indicates the screen exists as a React component in the Figma Make project. Frontend implements from the live prototype URL, extracted tokens, and this specification.
 
 **All screens have complete state and copy specifications below in "Detailed screen specifications" section.**
 

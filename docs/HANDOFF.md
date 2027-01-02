@@ -5,15 +5,31 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (spec inconsistencies review and merge).
-- **Branch:** `main`
-- **Last session summary:** Reviewed and merged **`fix/spec-inconsistencies`** branch with verdict **PASS** (`docs/reviews/fix-spec-inconsistencies-r1.md`, commits `bc2aa05` + `5803dd6`, merged into `main` at `70b0d93`). All 4 specification and configuration inconsistencies resolved correctly: (1) S-09 privacy text complete; (2) S-10 Source field max length aligned to contract (64 chars); (3) wrangler.jsonc migrations_dir added to all d1_databases entries; (4) T1.9 DevOps task added for M-1 Gitleaks finding. Zero findings (0 Blockers, 0 Majors, 0 Minors). Verified `pnpm run check` green (39/39 tests). Ready for T1.7.
+- **Last role:** Tech Lead (T1.7 round 2 review).
+- **Branch:** `docs/t1.7-figma-extraction`
+- **Last session summary:** Tech Lead review round 2 complete (commit TBD). **Verdict: PASS**. All round 1 findings resolved: Blocker #1 (state.json reverted to base commit), Major #2 (Figma Make workflow documented with 5-step Frontend extraction path), Minor #3 (S-04 status consistent with Spec). Priority screens (S-01, S-02, S-03) are Design-ready with Make component references (Login.tsx, Dashboard.tsx, TrackerSheet.tsx) and complete design tokens. Frontend has viable implementation path. Ready to merge into `main`.
 
 ## Next task
 
-**Human + Designer** (T1.7): Build Figma screens for priority flows (S-01 Login, S-02 Dashboard, S-03 Add/edit tracker), link Figma node IDs in `docs/DESIGN.md` screen inventory table, extract token specifications from Figma to `apps/web/src/styles/tokens.css`. Completion criterion: "Priority screens (S-01, S-02, S-03) `Design-ready`". Note: T1.7 requires person collaboration per `docs/tasks/phase-1.md:15`.
+**Orchestrator**: Merge `docs/t1.7-figma-extraction` into `main` and push to `origin/main`. Then advance to T1.8 (QA - acceptance test skeletons).
 
 ## Done since the last gate
+
+- **T1.7 rework complete — Designer (`docs/t1.7-figma-extraction`, commit `fcc6062`, ready for Tech Lead round 2 review):**
+  - **Fixed Blocker #1:** Reverted `docs/state.json` to base commit `a3b660232b48a9144d659db52ba0b95272b34bf9` state (orchestrator-only file).
+  - **Fixed Major #2:** Documented Figma Make file limitations and Frontend extraction workflow in `docs/DESIGN.md`. Make files are React projects, not traditional canvas designs. Traditional Figma MCP tools (`get_metadata`, `get_design_context`) that rely on node IDs don't work with Make files. Frontend workflow: (1) open Make URL in browser for live prototype, (2) use extracted `tokens.css`, (3) reference Make component names (Login.tsx, Dashboard.tsx, TrackerSheet.tsx), (4) inspect with browser DevTools, (5) take screenshots of states.
+  - **Fixed Minor #3:** Removed S-04 Figma reference (was `0:1` `ItemPicker.tsx`) to match Spec status. S-04 remains `_TBD_` until it progresses beyond Spec.
+  - Priority screens (S-01, S-02, S-03) remain Design-ready with clear Make component references replacing generic `0:1` node ID.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 39/39 tests, build).
+  - **Completion criterion still met:** "Priority screens (S-01, S-02, S-03) `Design-ready`" — all three priority screens have Figma Make references and extracted tokens; Frontend has clear implementation path.
+
+- **T1.7 complete — Designer (`docs/t1.7-figma-extraction`, commit `ae5aa74`, ready for Tech Lead review):**
+  - Extracted complete design tokens from Figma Make file (`KWIuY2I6PjKTqg5WCwD2d7`) to `apps/web/src/styles/tokens.css`.
+  - Implemented all token categories: color roles (light/dark themes with system preference support), typography scale (6 sizes, 4 weights, 3 line-heights), spacing scale (8px base, 7 steps xs-3xl), radii (5 sizes sm-full), shadows (4 elevations), transitions (3 speeds + spring curve), touch targets (44px minimum).
+  - All color tokens meet WCAG 2.2 AA contrast requirements: `--color-ready` #166534 (7.13:1 on white), `--color-error` #991b1b (8.31:1 on white), `--color-text-tertiary` 60% opacity (≥4.5:1).
+  - Includes reduced motion support with `@media (prefers-reduced-motion: reduce)` setting all transitions to 0ms per NFR-04.
+  - Updated `docs/DESIGN.md` with Figma Make link and marked S-01 Login, S-02 Dashboard, S-03 Add/edit tracker as `Design-ready` with node reference `0:1` and component file paths.
+  - **Completion criterion met:** "Priority screens (S-01, S-02, S-03) `Design-ready`" — all three priority screens marked with Figma node references and design tokens extracted to `apps/web/src/styles/tokens.css`.
 
 - **4 specification and configuration inconsistencies reviewed and merged — Tech Lead PASS (`docs/reviews/fix-spec-inconsistencies-r1.md` on `fix/spec-inconsistencies`, merged into `main` at `70b0d93`):**
   - Reviewed General implementation fixing 4 critical specification and configuration inconsistencies.
