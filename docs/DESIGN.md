@@ -47,10 +47,10 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 - `--color-text-primary`: Body text (near-black, 87% opacity)
 - `--color-text-secondary`: Supporting text (medium gray, 60% opacity)
 - `--color-text-tertiary`: Hint text (medium gray, 60% opacity minimum for WCAG AA; was 38% = 2.68:1 ratio, now 60% ≥ 4.5:1)
-- `--color-ready`: READY indicator (dark green for contrast, #166534; contrast ratio 5.07:1 on white background; meets WCAG 2.2 AA 4.5:1 normal text)
-- `--color-ready-bg`: READY background (light green, #dcfce7 or lighter; `--color-ready` at #166534 has contrast ratio 5.52:1 on #dcfce7 background)
+- `--color-ready`: READY indicator (#166534; contrast ratio 7.13:1 on white background; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-ready-bg`: READY background (#dcfce7; #166534 on #dcfce7 = 6.49:1 contrast ratio)
 - `--color-warning`: Warning states (amber)
-- `--color-error`: Error text and destructive actions (dark red, #991b1b recommended; contrast ratio 5.63:1 on white background; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-error`: Error text and destructive actions (#991b1b; contrast ratio 8.31:1 on white background; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-error-bg`: Error banner background (light red)
 - `--color-border`: Default borders (light gray, 12% opacity)
 - `--color-border-focus`: Focused input borders (primary)
@@ -68,10 +68,10 @@ Link: _TBD (the person adds it in Phase 1)_. Page structure: `Tokens`, `Componen
 - `--color-text-primary`: Body text (near-white, 87% opacity)
 - `--color-text-secondary`: Supporting text (medium gray, 60% opacity)
 - `--color-text-tertiary`: Hint text (medium gray, 60% opacity minimum for WCAG AA; was 38% = 2.68:1 ratio, now 60% ≥ 4.5:1)
-- `--color-ready`: READY indicator (bright green for dark mode contrast, #4ade80 recommended; contrast ratio 7.89:1 on #0a0a0a background; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-ready`: READY indicator (#4ade80; contrast ratio 11.36:1 on #0a0a0a background; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-ready-bg`: READY background (dark green, low opacity, e.g., #16a34a at 20% opacity on #1a1a1a)
 - `--color-warning`: Warning states (amber, adjusted for contrast)
-- `--color-error`: Error text (bright red for dark mode contrast, #f87171 recommended; contrast ratio 5.38:1 on #0a0a0a background; meets WCAG 2.2 AA 4.5:1 normal text)
+- `--color-error`: Error text (#f87171; contrast ratio 7.16:1 on #0a0a0a background; meets WCAG 2.2 AA 4.5:1 normal text)
 - `--color-error-bg`: Error banner background (dark red, low opacity)
 - `--color-border`: Default borders (light gray, 12% opacity on dark)
 - `--color-border-focus`: Focused input borders (primary)
@@ -451,7 +451,7 @@ Additional navigation: "About" link in Settings (S-07), accessible via bottom na
 **Purpose:** Explain push notifications, request permission, guide iOS users through Add to Home Screen.
 
 **States and copy:**
-- **default (non-iOS):** Modal heading "Stay notified" | Text "Get notified when your trackers are ready. The system checks approximately every 2 minutes and sends a notification when trackers become READY." | Buttons "Not now" | "Enable Notifications"
+- **default (non-iOS):** Modal heading "Stay notified" | Text "We'll notify you when your trackers are ready, usually within 2 minutes." | Buttons "Not now" | "Enable Notifications"
 - **iOS-not-installed (iOS Safari, not installed PWA):** Modal heading "Install GrowTracks first" | Text "To receive notifications on iOS, add GrowTracks to your home screen:" | Numbered steps: "1. Tap the Share button in Safari" | "2. Scroll and tap 'Add to Home Screen'" | "3. Open GrowTracks from your home screen" | "4. Enable notifications in Settings" | Button "Got it"
 - **denied:** Modal heading "Notifications blocked" | Text "You've blocked notifications. To enable them:" | Platform-specific instructions | Button "Close"
 - **success:** Modal heading "You're all set!" | Checkmark icon | Text "You'll receive notifications when your trackers are ready." | Button "Done"
