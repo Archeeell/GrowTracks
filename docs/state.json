@@ -1,13 +1,13 @@
 {
   "version": 1,
   "phase": 1,
-  "task": "T1.9",
-  "role": "devops",
+  "task": "T1.10",
+  "role": "tech-lead",
   "stage": "ready",
   "round": 0,
   "branch": null,
   "baseCommit": null,
   "lastVerdict": null,
-  "gate": false,
+  "gate": true,
   "note": null
 }
