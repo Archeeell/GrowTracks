@@ -5,15 +5,23 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Tech Lead (T1.7 round 1 review).
+- **Last role:** Designer (T1.7 rework).
 - **Branch:** `docs/t1.7-figma-extraction`
-- **Last session summary:** Tech Lead reviewed T1.7 Designer work (commit `ae5aa74`). **Verdict: REWORK** (1 Blocker, 1 Major, 1 Minor). Blocker #1: Designer edited orchestrator-only `docs/state.json`. Major #2: All screens use same generic root node ID `0:1` instead of distinct per-screen node IDs for narrow Figma reads. Minor #3: S-04 has node ID but remains "Spec" status (inconsistent). Tokens extraction is excellent. Review written in `docs/reviews/T1.7-r1.md`.
+- **Last session summary:** Designer fixed all T1.7-r1 findings (commit `fcc6062`). Blocker #1: `docs/state.json` reverted to base commit. Major #2: Documented Figma Make file limitations and provided Frontend extraction workflow (Make files are React projects, not canvas designs; traditional node ID extraction not supported). Minor #3: Removed S-04 Figma reference to match Spec status. Priority screens (S-01, S-02, S-03) remain Design-ready with clear Make component references. Ready for Tech Lead round 2 review.
 
 ## Next task
 
-**Designer** (T1.7 rework): Fix findings from `docs/reviews/T1.7-r1.md` on branch `docs/t1.7-figma-extraction`. Required: (1) revert `docs/state.json` to base commit state, (2) extract specific node IDs per screen using Figma MCP or document alternative workflow, (3) fix S-04 status/node inconsistency. Then request Tech Lead round 2 review.
+**Tech Lead** (T1.7 round 2 review): Review T1.7 rework on branch `docs/t1.7-figma-extraction` against base commit `a3b660232b48a9144d659db52ba0b95272b34bf9`. Verify all round 1 findings resolved: (1) state.json reverted, (2) Figma Make workflow documented as alternative to node IDs, (3) S-04 status consistent. Write `docs/reviews/T1.7-r2.md` with verdict PASS or REWORK.
 
 ## Done since the last gate
+
+- **T1.7 rework complete — Designer (`docs/t1.7-figma-extraction`, commit `fcc6062`, ready for Tech Lead round 2 review):**
+  - **Fixed Blocker #1:** Reverted `docs/state.json` to base commit `a3b660232b48a9144d659db52ba0b95272b34bf9` state (orchestrator-only file).
+  - **Fixed Major #2:** Documented Figma Make file limitations and Frontend extraction workflow in `docs/DESIGN.md`. Make files are React projects, not traditional canvas designs. Traditional Figma MCP tools (`get_metadata`, `get_design_context`) that rely on node IDs don't work with Make files. Frontend workflow: (1) open Make URL in browser for live prototype, (2) use extracted `tokens.css`, (3) reference Make component names (Login.tsx, Dashboard.tsx, TrackerSheet.tsx), (4) inspect with browser DevTools, (5) take screenshots of states.
+  - **Fixed Minor #3:** Removed S-04 Figma reference (was `0:1` `ItemPicker.tsx`) to match Spec status. S-04 remains `_TBD_` until it progresses beyond Spec.
+  - Priority screens (S-01, S-02, S-03) remain Design-ready with clear Make component references replacing generic `0:1` node ID.
+  - Verified `pnpm run check` green (Prettier, ESLint, tsc, Vitest 39/39 tests, build).
+  - **Completion criterion still met:** "Priority screens (S-01, S-02, S-03) `Design-ready`" — all three priority screens have Figma Make references and extracted tokens; Frontend has clear implementation path.
 
 - **T1.7 complete — Designer (`docs/t1.7-figma-extraction`, commit `ae5aa74`, ready for Tech Lead review):**
   - Extracted complete design tokens from Figma Make file (`KWIuY2I6PjKTqg5WCwD2d7`) to `apps/web/src/styles/tokens.css`.
