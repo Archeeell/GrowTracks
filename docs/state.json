@@ -1,13 +1,13 @@
-{
+﻿{
   "version": 1,
   "phase": 1,
   "task": "T1.7",
   "role": "designer",
-  "stage": "in_review",
-  "round": 0,
+  "stage": "in_progress",
+  "round": 1,
   "branch": "docs/t1.7-figma-extraction",
   "baseCommit": "a3b660232b48a9144d659db52ba0b95272b34bf9",
-  "lastVerdict": null,
+  "lastVerdict": "REWORK",
   "gate": false,
-  "note": null
+  "note": "1 Blocker (state.json edit), 1 Major (generic node IDs), 1 Minor (S-04 status)"
 }
