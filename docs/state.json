@@ -3,11 +3,11 @@
   "phase": 1,
   "task": "T1.7",
   "role": "designer",
-  "stage": "blocked",
-  "round": 0,
-  "branch": null,
-  "baseCommit": null,
-  "lastVerdict": null,
+  "stage": "in_review",
+  "round": 1,
+  "branch": "docs/t1.7-figma-extraction",
+  "baseCommit": "a3b660232b48a9144d659db52ba0b95272b34bf9",
+  "lastVerdict": "REWORK",
   "gate": false,
-  "note": "T1.7 is Designer + person (combined role); Level 1 orchestrator cannot handle"
+  "note": null
 }
