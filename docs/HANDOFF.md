@@ -5,13 +5,13 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Designer (T1.7 rework).
+- **Last role:** Tech Lead (T1.7 round 2 review).
 - **Branch:** `docs/t1.7-figma-extraction`
-- **Last session summary:** Designer fixed all T1.7-r1 findings (commit `fcc6062`). Blocker #1: `docs/state.json` reverted to base commit. Major #2: Documented Figma Make file limitations and provided Frontend extraction workflow (Make files are React projects, not canvas designs; traditional node ID extraction not supported). Minor #3: Removed S-04 Figma reference to match Spec status. Priority screens (S-01, S-02, S-03) remain Design-ready with clear Make component references. Ready for Tech Lead round 2 review.
+- **Last session summary:** Tech Lead review round 2 complete (commit TBD). **Verdict: PASS**. All round 1 findings resolved: Blocker #1 (state.json reverted to base commit), Major #2 (Figma Make workflow documented with 5-step Frontend extraction path), Minor #3 (S-04 status consistent with Spec). Priority screens (S-01, S-02, S-03) are Design-ready with Make component references (Login.tsx, Dashboard.tsx, TrackerSheet.tsx) and complete design tokens. Frontend has viable implementation path. Ready to merge into `main`.
 
 ## Next task
 
-**Tech Lead** (T1.7 round 2 review): Review T1.7 rework on branch `docs/t1.7-figma-extraction` against base commit `a3b660232b48a9144d659db52ba0b95272b34bf9`. Verify all round 1 findings resolved: (1) state.json reverted, (2) Figma Make workflow documented as alternative to node IDs, (3) S-04 status consistent. Write `docs/reviews/T1.7-r2.md` with verdict PASS or REWORK.
+**Orchestrator**: Merge `docs/t1.7-figma-extraction` into `main` and push to `origin/main`. Then advance to T1.8 (QA - acceptance test skeletons).
 
 ## Done since the last gate
 
