@@ -5,13 +5,13 @@ The last agent session updates this file before it ends. The next session, in an
 ## Current state
 
 - **Phase:** 1 (Contract, data, catalog).
-- **Last role:** Designer (T1.7 Figma token extraction and screen marking).
+- **Last role:** Tech Lead (T1.7 round 1 review).
 - **Branch:** `docs/t1.7-figma-extraction`
-- **Last session summary:** Extracted design tokens from Figma Make (file `KWIuY2I6PjKTqg5WCwD2d7`) to `apps/web/src/styles/tokens.css` and marked S-01 Login, S-02 Dashboard, S-03 Add/edit tracker as `Design-ready` (commit `ae5aa74` on branch `docs/t1.7-figma-extraction`). Tokens include complete color roles for light/dark themes, typography scale, spacing (8px base), radii, shadows, transitions, and reduced motion support. All WCAG 2.2 AA contrast ratios verified. Ready for Tech Lead review.
+- **Last session summary:** Tech Lead reviewed T1.7 Designer work (commit `ae5aa74`). **Verdict: REWORK** (1 Blocker, 1 Major, 1 Minor). Blocker #1: Designer edited orchestrator-only `docs/state.json`. Major #2: All screens use same generic root node ID `0:1` instead of distinct per-screen node IDs for narrow Figma reads. Minor #3: S-04 has node ID but remains "Spec" status (inconsistent). Tokens extraction is excellent. Review written in `docs/reviews/T1.7-r1.md`.
 
 ## Next task
 
-**Tech Lead** (T1.7 review): Review Designer's token extraction and Design-ready marking on branch `docs/t1.7-figma-extraction`. Verify tokens completeness, WCAG compliance, and screen status updates. On PASS: merge to `main` and proceed to T1.8.
+**Designer** (T1.7 rework): Fix findings from `docs/reviews/T1.7-r1.md` on branch `docs/t1.7-figma-extraction`. Required: (1) revert `docs/state.json` to base commit state, (2) extract specific node IDs per screen using Figma MCP or document alternative workflow, (3) fix S-04 status/node inconsistency. Then request Tech Lead round 2 review.
 
 ## Done since the last gate
 
